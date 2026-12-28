@@ -120,6 +120,9 @@ body.visa #utr{display:none}
 #verktyg i{font-style:normal}
 @media(max-width:600px){#verktyg{right:46px;top:52px;gap:5px}#verktyg button{width:44px;font-size:18px}#verktyg button span{display:none}}
 body.visa #verktyg{display:none}
+/* smal skärm: kartan går ut i kanterna, blir hög och zoomreglaget läggs ovanpå */
+@media(max-width:600px){body:not(.dator):not(.full) #kartrad{margin:0 -16px}body:not(.dator):not(.full) #map{width:0;height:74vh;height:74svh;min-height:340px;border-width:1px 0}
+body:not(.dator):not(.full) #zoomsida{position:absolute;right:4px;top:52px;bottom:34px;background:#ffffffb8;color:#1d2419;border-radius:8px}}
 @media(pointer:coarse){body.full #verktyg{right:12px;top:calc(env(safe-area-inset-top,0px) + 64px)}}
 </style></head><body><main>
 <h1>Riskområdesplanerare</h1>
@@ -280,7 +283,7 @@ function dekor(map,make,screenText,px){
 }
 let tompan=[0,0],passaom=false,visnyckel='',dator=false,exporterar=false;
 function tomkarta(map){
- const kvot=(full||dator&&!exporterar)&&map.clientWidth?map.clientHeight/map.clientWidth:1.1;
+ const kvot=(full||(dator||smal())&&!exporterar)&&map.clientWidth?map.clientHeight/map.clientWidth:1.1;
  const w=bred?bred():view?view.w:2000,cx=view?view.x+view.w/2+pan[0]-tompan[0]:0,cy=view?view.y+view.h/2+pan[1]-tompan[1]:0;
  view={x:cx-w/2,y:cy-w*kvot/2,w,h:w*kvot};tompan=[...pan];
  skalvy(map);map.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);osmfoljer();queueMicrotask(()=>stortext(map));
@@ -334,14 +337,14 @@ function draw(){queueMicrotask(nordvisa);
   const P=[];
   if(zoom){P.length=0;for(const o of[list.find(o=>o.w===cqi)||list[0]]){const sd=bm(o)*1.15;for(const p of[[-sd,o.w.amax*1.2],[sd,o.w.amax*1.2],[-sd,0],[sd,0]])P.push(tr(o,p));if(o.w.typ==='mot')P.push(tr(o,[0,o.w.skog*1.1]))}}
   else for(const o of list)for(const p of[...outline(o),...o.splint||[]])P.push(tr(o,p));
-  const kvot=(full||dator&&!exporterar)&&map.clientWidth?map.clientHeight/map.clientWidth:1.1;
+  const kvot=(full||(dator||smal())&&!exporterar)&&map.clientWidth?map.clientHeight/map.clientWidth:1.1;
   const Q=P.map(p=>turn(...p)),xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const w=Math.max((x1-x0)*(zoom?1.65:1.2),(y1-y0)*(tom||visa?1.4:1.2)/kvot,zoom?80:200);
   const bw=bred?bred():w;
   // inzoomat förbi helbilden: håll det valda vapnets eldställning nära nederkanten
   let mx=(x0+x1)/2,my=(y0+y1)/2;
   if(bred&&bw<w){const p=turn(ax,ay),q=turn(...tr(act,[0,1]));mx=p[0]+(q[0]-p[0])*bw*.36;my=p[1]+(q[1]-p[1])*bw*.36}
-  const nyckel=[zoom,zoom&&s.w.indexOf(cqi),visa,(full||dator)&&map.clientHeight,map.clientWidth].join();
+  const nyckel=[zoom,zoom&&s.w.indexOf(cqi),visa,(full||dator||smal())&&map.clientHeight,map.clientWidth].join();
   if(view&&!passaom&&nyckel===visnyckel){const sw_=bred?bred():view.w,cx=view.x+view.w/2+pan[0]-tompan[0],cy=view.y+view.h/2+pan[1]-tompan[1];view={x:cx-sw_/2,y:cy-sw_*kvot/2,w:sw_,h:sw_*kvot}}
   else view={x:mx-bw/2+pan[0],y:my-bw*kvot/2+pan[1],w:bw,h:bw*kvot};
   passaom=false;visnyckel=nyckel}
@@ -674,6 +677,7 @@ svg.addEventListener('contextmenu',e=>{if(kb.mode){e.preventDefault();e.stopImme
 // skala: en CSS-pixel räknas som 1/96 tum, så skalan på en skärm är ungefärlig
 const MPX=.0254/96,BMIN=100,BMAX=2000000;
 const bredd=()=>svg.clientWidth||340;
+function smal(){return matchMedia('(max-width:600px)').matches}
 function skaltal(m){return Math.round(view.w/(bredd()*MPX)/100)*100}
 function skalvy(m){m.style.touchAction=bred||kb.mode?'none':'';const n=Math.round(view.w/(bredd()*MPX));
  document.querySelectorAll('#skala button').forEach(b=>{const v=+b.dataset.n;b.setAttribute('aria-pressed',v?!!bred&&Math.abs(n-v)<v*.005:!bred)});
