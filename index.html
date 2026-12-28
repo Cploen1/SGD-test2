@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="sv" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skjutgränsapp OSM</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<meta name="claude:search" content="Planeringsstöd för skjutövning som beräknar riskområdets mått för flera vapen och ritar dem skalenligt uppifrån. Man anger skjutavstånd, front, vinklar och vapendata. Utbildningsverktyg, inte ett fastställt riskområde.">
+<style>
+:root{color-scheme:light;--bg:#eef0e8;--card:#fff;--ink:#1d2419;--dim:#5b6453;--line:#c7ccbc;--red:#b3261e;--green:#3f6b2a;--blue:#1f5f99;--amber:#8a5a00;--purple:#6b3fa0;--teal:#00747a;--pink:#b0246f;--brown:#7a4a2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#161a13;--card:#20261c;--ink:#e8ebe0;--dim:#a4ad99;--line:#3d4535;--red:#ff8a80;--green:#9ccc7c;--blue:#8cc4f5;--amber:#f0b94a;--purple:#c3a6f0;--teal:#6fd0d4;--pink:#f59ac6;--brown:#d3a584}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161a13;--card:#20261c;--ink:#e8ebe0;--dim:#a4ad99;--line:#3d4535;--red:#ff8a80;--green:#9ccc7c;--blue:#8cc4f5;--amber:#f0b94a;--purple:#c3a6f0;--teal:#6fd0d4;--pink:#f59ac6;--brown:#d3a584}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 8px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+label{display:block;font-size:13px;color:var(--dim)}
+input,select,button{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px}
+.w{border-left:4px solid;padding:8px 10px;background:var(--card);margin-bottom:8px}
+svg{width:100%;background:var(--card);border:1px solid var(--line)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+#warn li{color:var(--amber)}
+#map{display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{min-height:44px;touch-action:manipulation;cursor:pointer}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#chips button{width:auto;flex:1 0 auto;padding:4px 10px;line-height:1.2;font-size:13px}#chips b{display:block;font-size:15px}
+#chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#fine{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}#fine button{height:52px;font-size:26px;padding:0}
+#range{height:44px;padding:0;border:0;background:none;accent-color:var(--ink)}
+.kb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.kb[hidden],.kb button[hidden],#kbtext[hidden]{display:none}.kb button{width:auto;flex:1;padding:4px 8px;font-size:13px}.kb input{flex:2;width:auto}.kb button[aria-pressed=true]{background:var(--ink);color:var(--card)}#kbtext{font-size:13px;margin:6px 0}
+#bildut img{width:100%;border:1px solid var(--line)}#bildut[hidden]{display:none}
+body.visa h2,body.visa #gen,body.visa #weap,body.visa #add,body.visa #zoom,body.visa #cq,body.visa #kartbild,body.visa #undo,body.visa #alla,body.visa #grans,body.visa #kartrad~p,body.visa #live{display:none}
+body.tom #alla{display:none}
+#cq{margin:10px 0 6px}#skala{display:flex;gap:6px;margin:8px 0}#skala button{padding:4px 2px;font-size:13px}#skala button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#kartrad{display:flex;gap:4px;align-items:stretch}#kartrad svg{flex:1;min-width:0}#zoomsida{width:36px;display:flex;flex-direction:column;align-items:center;font-size:22px}#zr{writing-mode:vertical-lr;direction:rtl;flex:1;min-height:0;width:36px;margin:4px 0;padding:0;border:0;background:none;accent-color:var(--ink);touch-action:none}#alla{margin-top:20px;padding-top:6px;border-top:1px solid var(--line)}
+#undo,#menu button.del,button.del{color:var(--red)}
+#map *{pointer-events:none}
+#undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:9;width:max-content;max-width:92vw;min-height:48px;padding:0 20px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 4px 16px #0006}
+body.full #undo{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
+#fullknappar{display:none}
+body.full{overflow:hidden}
+body.full #kartrad{position:fixed;inset:0;z-index:8;background:var(--card);padding:env(safe-area-inset-top,0px) 4px env(safe-area-inset-bottom,0px) 0}
+body.full #map{height:100%;min-height:0;width:0;touch-action:none!important}
+body.full #fullknappar{display:flex;gap:8px;position:absolute;right:48px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:1}
+#fullknappar button{width:auto;min-height:48px;padding:0 20px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 2px 10px #0005}
+#fullknappar button[hidden]{display:none}
+@media(pointer:coarse){body.full #zoomsida{display:none}body.full #fullknappar{right:12px}}
+#menu{position:fixed;z-index:9;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0006;padding:6px;-webkit-user-select:none;user-select:none}
+#menu[hidden],#undo[hidden]{display:none}#menu small{display:block;color:var(--dim);padding:4px 8px}#menu button{display:block;text-align:left;border:0;min-height:48px}#menu button:disabled{opacity:.45}
+.gr{border-left:4px solid;background:var(--card);padding:6px 8px;margin-top:8px}.gh{text-align:left;font-size:13px;min-height:44px}.gr:not(.on) .gb{display:none}.gr .sel{margin-top:6px}.nm{margin-top:6px}
+.gl[data-k=mid] span{grid-column:1/-1}.gl[data-k=mid] small{display:inline;margin-right:6px}.gl[data-k=mid] button:first-of-type{grid-column:2}.gh[aria-pressed=true]{font-weight:700;border-color:var(--ink)}
+.gl{display:grid;grid-template-columns:56px 44px 1fr 44px;gap:6px;align-items:center;margin-top:6px}.gl span{line-height:1.15}.gl small{display:block;color:var(--dim)}.gl input{accent-color:var(--ink)}.gl button{padding:0;font-size:22px}p{color:var(--dim)}
+#kartrad{position:relative}
+#osm{position:absolute;z-index:0;background:#eef0e8}
+#map{position:relative;z-index:1;background:transparent!important}
+#osmkalla{position:absolute;z-index:2;font-size:11px;background:#fffd;color:#1d2419;padding:1px 5px}
+#osmkalla a{color:#1f5f99}
+#zoomsida,#fullknappar{z-index:3}
+#osmrad{flex-wrap:wrap}
+#osmrad input{flex:1 1 100%;min-width:0}
+#osmrad button[aria-pressed="true"]{background:#1f5f99;color:#fff}
+body.visa #osmrad,body.visa #osmtext{display:none}
+body.full #fullknappar{z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+#alla,#gen{display:none!important}
+body.dator main{max-width:none;margin:0;padding:8px 12px;height:100vh;height:100dvh;display:grid;grid-template-columns:clamp(360px,32vw,480px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px}
+#topp,#vanster,#hoger{display:none}
+body.dator #topp{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+body.dator #topp h1{font-size:17px;margin:0}
+body.dator #topp>button{width:auto;padding:4px 14px;font-size:13px}
+body.dator #topp #cq{display:flex;gap:6px;align-items:center;margin:0}body.dator #cq select{width:240px}
+body.dator #topp #skala,body.dator #topp .kb{margin:0}
+body.dator #skala button{width:auto;padding:4px 10px}
+body.dator #osmrad input{flex:0 1 260px}
+body.dator #osmrad button,body.dator #topp .kb button{flex:0 0 auto;padding:4px 12px}
+body.dator #topp .kb{flex:0 0 auto;flex-wrap:nowrap}body.dator #topp #kartbild{display:contents}body.dator #topp #kbmatt[hidden]{display:none}
+body.dator #osmrad button{white-space:nowrap}
+body.dator #topp #osmtext,body.dator #topp #kbtext{flex-basis:100%;margin:0!important}
+body.dator #vanster{display:block;overflow-y:auto;min-height:0;padding-right:6px}
+body.dator #vanster h2:first-of-type{margin-top:14px}
+body.dator #hoger{display:block;min-height:0;min-width:0}
+body.dator #kartrad{height:100%}
+body.dator #map{height:100%;width:0;min-height:0}
+body.dator.visa main:has(#bildut[hidden]){grid-template-columns:0 minmax(0,1fr);column-gap:0}
+body.dator.visa #vanster{overflow:hidden}body.dator.visa #vanster>p,body.dator.visa #vanster>.scroll,body.dator.visa #warn{display:none}
+body.dator.full #hoger{position:static}
+#oversikt{position:absolute;inset:0;z-index:6;background:#eef0e8;color:#1d2419}#oversikt[hidden],#osmsvar[hidden]{display:none}
+#oversiktkarta{position:absolute;inset:0}
+#sikte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1000;pointer-events:none;font:300 44px/1 system-ui,sans-serif;color:#b3261e;text-shadow:0 0 3px #fff,0 0 3px #fff}
+#osmsvar{position:absolute;left:52px;right:8px;top:8px;max-width:420px;z-index:1001;background:#fff;border:1px solid #c7ccbc;border-radius:8px;box-shadow:0 4px 16px #0004;padding:4px;max-height:60%;overflow:auto}
+#osmsvar button{display:block;text-align:left;border:0;background:#fff;color:#1d2419;font-size:13px}#osmsvar p{margin:8px;color:#5b6453;font-size:13px}
+#oversiktknappar{position:absolute;left:8px;right:8px;bottom:26px;z-index:1000;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
+#oversiktknappar p{flex-basis:100%;text-align:center;margin:0;font-size:13px;color:#1d2419;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+#oversiktknappar button{pointer-events:auto;width:auto;padding:0 18px;border-radius:24px;background:#fff;color:#1d2419;border:1px solid #c7ccbc;box-shadow:0 2px 10px #0005}
+#oversiktknappar #placera{background:#1f5f99;color:#fff;border-color:#1f5f99}
+body.full #oversikt{z-index:10}
+.mgrsfel{color:var(--red)}
+[data-mgrs]{font-variant-numeric:tabular-nums;text-transform:uppercase}
+[data-mgrs]::placeholder{text-transform:none}
+body.visa #nordrad{display:none}
+#nordrad{align-items:center}#nordrad label{margin:0}#nord{width:auto;flex:1;min-height:44px}#nordinfo{flex-basis:100%;color:var(--dim)}
+body.dator #nordrad{margin:0}body.dator #nordinfo{flex-basis:auto}
+.gb>.g,.gb>label{margin-top:8px}.gb .g{gap:8px}.gb .sel{margin-top:0}
+.gl{grid-template-columns:76px 44px 1fr 44px}.gl label{line-height:1.15}.gl input[type=range]{height:44px;padding:0;border:0;background:none}.gl .gv{height:34px;padding:2px 6px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.gl[data-k=mid] label{grid-column:1/-1;display:flex;align-items:center;gap:8px}.gl[data-k=mid] .gv{width:90px}.gl[data-k=mid] button:first-of-type{grid-column:2}
+.acts{display:flex;gap:8px;margin-top:12px}.acts button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#grans{margin-bottom:8px}
+.farger{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:2px}.farger button{padding:0;min-height:40px;border:2px solid var(--card)}
+.farger button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:0}.gb>label+.farger{margin-top:2px}
+.rk{border-left:4px solid;background:var(--card);padding:8px 10px;margin-top:8px}.rk h3{font-size:14px;margin:0 0 6px}
+.rk dl{display:grid;grid-template-columns:repeat(12,1fr);gap:8px 6px;margin:0}.rk dl>div{grid-column:span 3;min-width:0}.rk dl>div.stor{grid-column:span 4}
+.rk dt{font-size:11px;color:var(--dim);line-height:1.2}.rk dd{margin:0;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.rk .stor dd{font-size:17px;font-weight:700}
+@media(max-width:359px){.rk .stor dd{font-size:15px}}
+#utr{margin-top:10px}#utr>summary{min-height:44px;padding:11px 12px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:6px;font-weight:700;cursor:pointer}
+.utd summary{min-height:40px;padding-top:11px;box-sizing:border-box;font-size:13px;cursor:pointer}.utd h4{font-size:12px;color:var(--dim);margin:10px 0 2px;text-transform:uppercase}
+.ur{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}.ur b{font-variant-numeric:tabular-nums;text-align:right}.ur small{grid-column:1/-1;color:var(--dim)}
+body.visa #utr{display:none}
+#verktyg{position:absolute;right:48px;top:64px;z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#verktyg button{pointer-events:auto;width:84px;min-height:44px;padding:4px 6px;font-size:13px;font-weight:600;background:#ffffffb8;color:#1d2419;border:1px solid #1d241955;border-radius:8px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#verktyg button:hover{background:#ffffffe6}#verktyg button[aria-pressed=true]{background:#1f5f99e6;color:#fff}
+#verktyg button[hidden]{display:none}
+#oversikt:not([hidden])~#verktyg{z-index:1002;top:8px;right:48px}#oversikt:not([hidden])~#verktyg span{display:inline}#oversikt:not([hidden])~#verktyg button{width:100px;font-size:13px}#oversikt:not([hidden])~#verktyg .vk{display:none}
+#verktyg i{font-style:normal}
+@media(max-width:600px){#verktyg{right:46px;top:52px;gap:5px}#verktyg button{width:44px;font-size:18px}#verktyg button span{display:none}}
+body.visa #verktyg{display:none}
+@media(pointer:coarse){body.full #verktyg{right:12px;top:calc(env(safe-area-inset-top,0px) + 64px)}}
+</style></head><body><main>
+<h1>Riskområdesplanerare</h1>
+<p>Värden ur SäkR Ehv/Pv version 4.3. Planeringsunderlag: behörig personal ska kontrollräkna innan skarp skjutning.</p>
+<div class="g" id="gen"></div>
+<h2>Vapen</h2><div id="weap"></div><button id="add">Lägg till vapen</button>
+<h2>Riskområde uppifrån</h2><button id="zoom" type="button" aria-pressed="false">Zooma in på skjutområdet</button>
+<label id="cq">Valt moment/vapen<select id="cqsel"></select></label>
+<div id="skala" role="group" aria-label="Kartans skala"><button type="button" data-n="0">Auto</button><button type="button" data-n="10000">1:10 000</button><button type="button" data-n="20000">1:20 000</button><button type="button" data-n="50000">1:50 000</button></div>
+<div class="kb" id="osmrad"><input id="osmpos" type="text" inputmode="text" placeholder="Ort eller koordinater" aria-label="Sök ort, eller skriv latitud och longitud" enterkeyhint="search"><button type="button" id="osmga">Gå dit</button><button type="button" id="sverige">Sverigekarta</button><button type="button" id="allaflytt" aria-pressed="false">Flytta alla områden</button></div>
+<p id="osmtext" aria-live="polite" style="font-size:13px;margin:4px 0" hidden></p>
+<div class="kb" id="nordrad"><label for="nord">Mils räknas från</label><select id="nord"><option value="karta">Kartnorr (rutnätet)</option><option value="geo">Geografisk norr</option></select><small id="nordinfo"></small></div>
+<div id="kartbild">
+<div class="kb"><button type="button" id="kbval">Lägg in kartbild</button><button type="button" id="kbflytt" aria-pressed="false" hidden>Flytta kartan</button><button type="button" id="kbskala" aria-pressed="false" hidden>Ställ in kartans skala</button><button type="button" id="kbbort" class="del" hidden>Ta bort karta</button></div>
+<input id="kbfil" type="file" accept="image/*,application/pdf,.pdf" hidden>
+<p id="kbtext" aria-live="polite" hidden></p>
+<div class="kb" id="kbmatt" hidden><input id="kbm" type="number" inputmode="numeric" min="1" placeholder="Avstånd i meter" aria-label="Avstånd mellan punkterna i meter"><button type="button" id="kbok">Klar</button></div>
+</div>
+<div class="kb" id="visbar"><button type="button" id="visbtn">Visningsläge</button><button type="button" id="fullbtn">Helskärm</button><button type="button" id="ihopbtn" aria-pressed="false" hidden>Slå ihop områden</button><button type="button" id="pngbtn" hidden>Spara som PNG</button></div>
+<div id="bildut" hidden><p>Håll in på bilden för att spara eller dela den.</p><img id="bildimg" alt="Exporterad bild av riskområdet"></div>
+<div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="sikte" aria-hidden="true">+</div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p>Zooma in tills siktet står på skjutplatsen.</p><button type="button" id="placera">Lägg övningen här</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
+<p style="font-size:13px;margin:6px 0">Håll in på ett vapens punkt i kartan för att byta namn, kopiera, låsa eller radera. Håll in på en tom yta för att klistra in. Med vald skala kan du dra i kartan för att flytta utsnittet; skalan på skärmen är ungefärlig.</p>
+<button id="undo" type="button" hidden>Ångra radering</button>
+<div id="menu" role="menu" hidden></div>
+<div id="grans"></div>
+<div id="alla">
+<div id="chips" role="group" aria-label="Välj mått att ändra"></div>
+<div id="fine"><button id="minus" type="button" aria-label="Minska">−</button><input id="range" type="range"><button id="plus" type="button" aria-label="Öka">+</button></div>
+</div>
+<p id="live" aria-live="polite" style="font-size:13px;margin:6px 0"></p>
+<div class="scroll"><details id="utr"><summary>Uträknade värden</summary><div id="res"></div></details></div><ul id="warn"></ul>
+<p>Alla mått i meter, vinklar i mils. Kombinationen vapen och ammunition ska stämma med det ni faktiskt skjuter. Ys är studshöjden (k ingår bara för ammunition som kan brisera i banan); banhöjd (Yb), terrängvinkel, tryckzon (3 m bakom pv-vapen) och bullerområden ingår inte.</p>
+</main>
+<script>
+const KEY='riskplan-osm',COL=['--red','--blue','--green','--amber','--purple','--teal','--pink','--brown'],FARGNAMN=['Röd','Blå','Grön','Gul','Lila','Turkos','Rosa','Brun'];
+const farg=w=>COL[w.farg>=0&&w.farg<COL.length?w.farg:s.w.indexOf(w)%4];
+// ge vapen utan vald färg en ledig, så att färgerna inte byts när ett annat tas bort
+const ledigFarg=()=>{const n=COL.map((c,i)=>s.w.filter(w=>w.farg===i).length);return n.indexOf(Math.min(...n))};
+const A556={'5,56 sk ptr 5/5B, C':[3000,200]};
+const A762={'7,62 sk ptr 10(B)':[4300,200],'7,62 sk ptr 95':[4700,200]};
+const A9={'9 mm sk ptr m/39B, C':[1800,150],'9 mm sk ptr m/67':[1600,150]};
+const A127={'12,7 nprj/slnprj':[7000,400],'12,7 pbrsprj/brsprj (k 50)':[7000,400,50]};
+const AK=[100,100],BEN=[100,200];
+const P20={'20 mm slövnprj 20/86':[1850,0,50]};
+const DB={
+'Ak M4':{a:A556,v:AK},'Ak 5':{a:A556,v:AK},'Ak 24':{a:A556,v:AK},'Ak 36':{a:A556,v:AK},
+'Ak 4':{a:A762,v:AK},
+'Ksp 58 med benstöd':{a:A762,v:BEN},'Ksp 58 utan benstöd (knä/stående)':{a:A762,v:[200,300]},'Ksp 58 i marklavettstativ':{a:A762,v:BEN},
+'Ksp 90 med benstöd':{a:A556,v:BEN},'Ksp 90 utan benstöd':{a:A556,v:AK},
+'Psg 90':{a:{'7,62 sk ptr 10(B)':[4300,200],'7,62 PPRJ / PRICK':[4300,200],'7,62/10 prj (tävling)':[4300,200]},v:AK},
+'Psg 23':{a:{'7,62 (Psg 23)':[4400,200],'8,6 LM 19,4G':[6400,400]},v:AK},
+'Ag 90':{a:A127,v:AK},'Ksp 88 i marklavett':{a:A127,v:BEN},
+'Pistol 88':{a:A9,v:AK},
+'Grg 18, 20 mm övningsvapen':{a:P20,v:AK,pv:800},
+'Grg m/48, 20 mm övningsvapen':{a:P20,v:AK,pv:500},
+'Pskott 86, 20 mm övningsvapen':{a:P20,v:AK,pv:800},
+'Grg 18, 8,4 cm':{a:{'8,4 cm slövnprj 66B':[1250,0,50],'8,4 cm sgr 23 (skarp)':[2850,0,200,{N:950}],'8,4 cm slpsgr 75 (skarp)':[1250,0,200,{}],'8,4 cm rökgr 81':[2600,0,100,{}],'8,4 cm rökgr 24A':[2350,0,150,{}]},v:AK,pv:800},
+'Grg m/48, 8,4 cm':{a:{'8,4 cm slövnprj 66B':[1300,0,50],'8,4 cm slpsgr 75 (skarp)':[1300,0,200,{}],'8,4 cm rökgr 81':[2800,0,100,{}],'8,4 cm rökgr 24A':[2450,0,150,{}]},v:AK,pv:500}};
+// splitterzon: allt inom k från området där direktträff kan ske (från f hitom Amin till Amax)
+function hull(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const half=q=>{const h=[];for(const c of q){while(h.length>1){const[a,b]=h.slice(-2);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<=0)h.pop();else break}h.push(c)}h.pop();return h};return[...half(p),...half([...p].reverse())]}
+function splinter(W,a,y0,y1,k){const t=Math.tan(a),P=[];for(const[x,y]of[[W+y0*t,y0],[W+y1*t,y1]])for(const m of[1,-1])for(let i=0;i<48;i++){const v=i*Math.PI/24;P.push([m*x+k*Math.cos(v),y+k*Math.sin(v)])}return hull(P)}
+let s={g:{typ:'mot',mark:2,amin:20,amax:600,f:0,front:50,gv:6200,gh:200,sek:400,skog:300,rikt:0},w:['Ksp 58 med benstöd','Ak M4','Grg 18, 20 mm övningsvapen'].map(n=>({n,am:Object.keys(DB[n].a)[0],mv:0,up:0}))};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.g&&x.w.every(w=>DB[w.n]&&DB[w.n].a[w.am]))s=x}catch(e){}
+if(!(s.g.rikt>=0))s.g.rikt=0;
+const mod=v=>((v%6400)+6400)%6400;
+if(!(s.g.gv>=0&&s.g.gh>=0)){s.g.gv=mod(s.g.rikt-s.g.sek/2);s.g.gh=mod(s.g.rikt+s.g.sek/2)}
+if(!(s.g.bas>=0))s.g.bas=s.g.rikt||0;
+function own(w){if(w.upV===undefined)w.upV=w.up?1:0;if(w.upH===undefined)w.upH=w.up?1:0;if(!w.typ)w.typ=s.g.typ;if(!w.mark)w.mark=s.g.mark;if(!(w.f>=0))w.f=s.g.f;if(!(w.front>=0))w.front=s.g.front;if(!(w.amin>=0))w.amin=s.g.amin;if(!(w.amax>=0))w.amax=s.g.amax;if(!(w.skog>=0))w.skog=s.g.skog;if(!(w.gv>=0&&w.gh>=0)){w.gv=s.g.gv;w.gh=s.g.gh}return w}
+s.w.forEach(own);
+// ett tömt fält sparas som null: läs tillbaka det som tomt, inte som 0
+s.w.forEach(w=>['amin','amax','front','f','skog'].forEach(k=>{if(w[k]===null)w[k]=NaN}));
+s.w.forEach((w,i)=>{if(!(w.farg>=0&&w.farg<COL.length))w.farg=i%COL.length});
+let cqi=s.w[0]||null;
+const span=w=>mod(w.gh-w.gv),mid=w=>mod(w.gv+span(w)/2),delta=w=>R(mod(mid(w)-s.g.bas+3200)-3200)+nordvink(w);
+function derive(){if(!s.w.includes(cqi))cqi=s.w[0]||null;if(cqi){const m=mid(cqi);if(isFinite(m))s.g.rikt=m}}
+// vrider hela uppställningen: alla gränser och eldställningar
+function turnTo(v){const g=s.g;if(!isFinite(v))return;derive();const d=Math.round(v-g.rikt);if(cqi&&cqi.last)return;g.bas=mod(g.bas+d);const c=Math.cos(R(d)),n=Math.sin(R(d));s.w.forEach(w=>{if(w.last){const x=w.x||0,y=w.y||0;w.x=x*c-y*n;w.y=y*c+x*n}else{w.gv=mod(w.gv+d);w.gh=mod(w.gh+d)}});derive()}
+// vrider ett enda vapens skjutgränser
+function turnOne(w,v){if(!w||w.last||!isFinite(v))return;const d=Math.round(v-mid(w));w.gv=mod(w.gv+d);w.gh=mod(w.gh+d);derive()}
+function setSpan(w,k,n){if(w.last)return;const v=Math.min(2000,Math.max(0,Math.round(n)));if(k==='gh')w.gh=mod(w.gv+v);else w.gv=mod(w.gh-v);derive()}
+// från vapnets egna koordinater till uppställningens, och tillbaka
+const tr=(o,[x,y])=>{const c=Math.cos(o.dl),n=Math.sin(o.dl);return[o.ox+x*c+y*n,o.oy-x*n+y*c]};
+const inv=(o,[X,Y])=>{const c=Math.cos(o.dl),n=Math.sin(o.dl),x=X-o.ox,y=Y-o.oy;return[x*c-y*n,x*n+y*c]};
+const mils=v=>String(Math.round(((v%6400)+6400)%6400)).padStart(4,'0');
+const rot=()=>R(s.g.bas||0);
+// karta: x åt höger och y framåt i skyttets riktning -> skärmkoordinater
+const turn=(x,y)=>{const a=rot();return[x*Math.cos(a)+y*Math.sin(a),x*Math.sin(a)-y*Math.cos(a)]};
+const $=i=>document.getElementById(i),el=(t,p={})=>Object.assign(document.createElement(t),p);
+function num(box,o,k,t){const l=el('label',{textContent:t}),i=el('input',{type:'number',min:0,value:o[k]});i.dataset.k=k;i.oninput=()=>{if(k==='rikt'){if(i.value!=='')turnTo(+i.value);draw();return}o[k]=i.value===''?NaN:+i.value;draw()};l.append(i);box.append(l)}
+function sel(box,o,k,t,opts,after){const l=el('label',{textContent:t}),e=el('select');opts.forEach(([v,n])=>e.add(new Option(n,v)));e.value=o[k];e.onchange=()=>{o[k]=typeof o[k]==='number'?+e.value:e.value;after&&after();draw()};l.append(e);box.append(l)}
+function build(){
+ if($('grans'))$('grans').textContent='';
+ const G=$('gen'),g=s.g;G.textContent='';
+
+ $('weap').textContent='';}
+$('add').onclick=()=>{s.w.push(own({n:'Ak 5',am:Object.keys(A556)[0],mv:0,up:0,amin:cqi?cqi.amin:s.g.amin,amax:cqi?cqi.amax:s.g.amax,typ:cqi?cqi.typ:s.g.typ,mark:cqi?cqi.mark:s.g.mark,f:cqi?cqi.f:s.g.f,front:cqi?cqi.front:s.g.front,skog:cqi?cqi.skog:s.g.skog,gv:cqi?cqi.gv:s.g.gv,gh:cqi?cqi.gh:s.g.gh,farg:ledigFarg()}));cqi=s.w[s.w.length-1];tom=false;build();draw()};
+const R=m=>m*2*Math.PI/6400;
+const TERR=[['open','Öppen terräng'],['mot','Mot skog'],['in','I skog']];
+const FALL=[[1,'Riskfall I – vatten eller is'],[2,'Riskfall II – stenbunden/tjälad mark, metall, betong'],[3,'Riskfall III – övrig mark']];
+function terrain(box,w){[['typ','Terräng',TERR],['mark','Riskfall (underlag)',FALL]].forEach(([k,t,opts])=>{sel(box,w,k,t,opts,()=>{cqi=w});const l=box.lastChild;l.className='sel';l.style.gridColumn='1/-1';l.lastChild.dataset.t=s.w.indexOf(w)+k})}
+const nm=w=>(w.namn||'').trim()||`Moment ${s.w.indexOf(w)+1}`;
+function nameInput(w){const i=el('input',{type:'text',maxLength:24,value:w.namn||'',placeholder:nm(w),enterKeyHint:'done'});i.oninput=()=>{w.namn=i.value;cqi=w;draw()};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};return i}
+let tom=false,lastCqi=null,visa=false,ihop=false,bred=null,pan=[0,0],pdrag=null,zoom=false,drag=null,view=null,handles=[],selected='rikt',lines2=[],ejritade=[];
+// halva området per sida; vänster sida (vs) kan ha annan uppfångning än höger
+function calc(w){const h=calcSida(w,w.upH);return{...h,vs:!w.upV===!w.upH?h:calcSida(w,w.upV)}}
+function calcSida(w,up){
+ const g=s.g,d=DB[w.n],[D,fix,k=0,x]=d.a[w.am],rf=w.mark,i=rf-1;
+ const V=(w.mv===1?d.v[1]:d.v[0])+(w.mv===2?100:0);
+ const forest=w.typ!=='open',c=forest&&up&&!d.pv?fix:[.2,.15,.08][i]*(D-w.amin);
+ const{amin,amax}=w,l=Math.max(0,[.8,.6,.4][i]*D-[.7,.5,.3][i]*amax),h=amax+l;
+ const q1=d.pv?400:[200,400,400][i],a=R(span(w)/2+V),W=w.front/2,f=x?Math.max(w.f,50):w.f,y0=Math.max(0,amin-f);
+ const sk=w.skog;
+ const at=y=>[W+y*Math.tan(a),y],go=(p,ang,t)=>[p[0]+t*Math.sin(ang),p[1]+t*Math.cos(ang)];
+ let pts=[[W,0]],base,Q;
+ if(w.typ==='in'){base=[W,0];Q=R(d.pv?q1:1000)}
+ else{base=at(y0);Q=R(q1);pts.push(base);
+  if(forest&&!d.pv){const F=at(Math.max(y0,sk)),a1=a+R(q1),a2=a+R(1000);
+   const y=(F[0]-base[0]+y0*Math.tan(a1)-F[1]*Math.tan(a2))/(Math.tan(a1)-Math.tan(a2));
+   const X=[base[0]+(y-y0)*Math.tan(a1),y],dist=X[0]*Math.cos(a)-X[1]*Math.sin(a)-W*Math.cos(a);
+   if(sk<=y0){Q=R(1000)}else if(dist<c){pts.push(X);base=F;Q=R(1000)}}}
+ const T=go(base,a+Q,c/Math.sin(Q)),P=go([W,0],a,h),E=go(P,a+Math.PI-R(1000),c/Math.sin(R(1000)));
+// SäkR mom. 14: h reduceras med 1000 mils (Ch) från skärningen mellan V och h.
+ // Når Q-linjen Ch före c slutar den där, och c blir ingen gräns.
+ let qslut=null;
+ {const u=[Math.sin(a),Math.cos(a)],cot=1/Math.tan(R(1000));
+  // positivt värde = bortom Ch-linjen
+  const bortom=p=>(p[0]-W)*u[0]+p[1]*u[1]+((p[0]-W)*u[1]-p[1]*u[0])*cot-h;
+  const kedja=[...pts,T],i=kedja.findIndex((p,n)=>n>0&&bortom(p)>.01);
+  if(i<0)pts.push(T,E,P);
+  else{const p=kedja[i-1],q=kedja[i],t=-bortom(p)/(bortom(q)-bortom(p)),X=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+   qslut=i===kedja.length-1?Math.hypot(X[0]-base[0],X[1]-base[1]):0;pts=[...kedja.slice(0,i),X,P]}}
+ const qs=forest?1000:q1,sf=d.pv?.1:(qs<=200?.05:qs<=400?.1:.25);
+ const Y=sf*([.8,.6,.4][i]*D-[.7,.5,.3][i]*amin)+(x||/sprj/.test(w.am)?k:0);
+ return{qslut,D,c,l,h,Y,k,V,W,f,sharp:!!x,N:x&&x.N||500,splint:x?splinter(W,a,y0,amax,k):null,pts,a,Q,base,T,P,E,pv:d.pv,wide:Math.max(...pts.map(p=>p[0]))}}
+// riskområdets kontur för ett vapen, räknat från dess egen eldställning
+function halva(o){const head=o.pts.slice(0,-1),P=o.pts[o.pts.length-1],an=Math.atan2(P[0]-o.W,P[1]),arc=[];
+ for(let i=8;i>=0;i--)arc.push([o.W+o.h*Math.sin(an*i/8),o.h*Math.cos(an*i/8)]);
+ return[...head,P,...arc]}
+function outline(o){return[...halva(o),...halva(o.vs||o).reverse().map(([x,y])=>[-x,y])]}
+// pv-vapnets sektorer bakåt (70 m) och framåt (k), samma som ritas i figuren
+function pvZoner(o){return[[R(span(o.w)/2+o.pv),70,-1],[R(span(o.w)/2+o.N),o.k,1]].map(([ang,r,dir])=>{const x=r*Math.sin(ang),y=dir*r*Math.cos(ang);return[[-o.W,0],[-o.W-x,y],[o.W+x,y],[o.W,0]]})}
+function inside([x,y],p){let c=false,d=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const[ax,ay]=p[i],[bx,by]=p[j];
+  if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)c=!c;
+  const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));d=Math.min(d,Math.hypot(x-ax-t*dx,y-ay-t*dy))}
+ return c&&d>1}
+function stortext(map){map.querySelectorAll('text').forEach(t=>{const fs=parseFloat(t.style.fontSize);if(!(fs>2000))return;const k=fs/100,x=+t.getAttribute('x'),y=+t.getAttribute('y');
+ t.style.fontSize='100px';if(t.style.strokeWidth)t.style.strokeWidth=parseFloat(t.style.strokeWidth)/k;t.setAttribute('transform',`translate(${x} ${y}) scale(${k}) translate(${-x} ${-y}) ${t.getAttribute('transform')||''}`)})}
+function dekor(map,make,screenText,px){
+ // i helskärm mäts skala och skalstock i skärmpunkter, så att de inte växer i liggande läge
+ {const u=full||dator&&!exporterar?340*px:view.w;
+ screenText({x:view.x+u*.02,y:view.y+view.h-u*(kb.bild?.02:.065),style:`fill:var(--ink);stroke:var(--card);stroke-width:${u/120};paint-order:stroke;font-size:${u/30}px`}).textContent=`Skala ca 1:${fmt(skaltal(map))} · bredd ${fmt(view.w)} m`;
+ {const rund=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000].filter(v=>v<=u*.3).pop()||10,x=view.x+u*.02,y=view.y+u*.055,t=u*.012;
+  make('path',{d:`M${x} ${y-t}V${y}H${x+rund}V${y-t}`,style:`fill:none;stroke:var(--ink);stroke-width:${u/250}`},map);
+  screenText({x:x+rund+u*.015,y,style:`fill:var(--ink);stroke:var(--card);stroke-width:${u/120};paint-order:stroke;font-size:${u/32}px`}).textContent=`${fmt(rund)} m`}}
+ const nx=view.x+view.w-20*px,ny=view.y+14*px;
+ make('path',{d:`M${nx} ${ny}l${7*px} ${20*px}l${-7*px} ${-5*px}l${-7*px} ${5*px}z`,style:'fill:var(--ink)'},map);
+ screenText({x:nx,y:ny+36*px,'text-anchor':'middle',style:`fill:var(--ink);font-weight:700;font-size:${13*px}px`}).textContent='N';
+}
+let tompan=[0,0],passaom=false,visnyckel='',dator=false,exporterar=false;
+function tomkarta(map){
+ const kvot=(full||dator&&!exporterar)&&map.clientWidth?map.clientHeight/map.clientWidth:1.1;
+ const w=bred?bred():view?view.w:2000,cx=view?view.x+view.w/2+pan[0]-tompan[0]:0,cy=view?view.y+view.h/2+pan[1]-tompan[1]:0;
+ view={x:cx-w/2,y:cy-w*kvot/2,w,h:w*kvot};tompan=[...pan];
+ skalvy(map);map.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);osmfoljer();queueMicrotask(()=>stortext(map));
+ const px=view.w/(map.clientWidth||340);
+ const make=(t,a,to)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);to.append(e);return e};
+ const screenText=a=>make('text',a,map);
+ kartlager(map,px,make);dekor(map,make,screenText,px);ritaVerktyg(map,make,px);
+ if(ejritade.length)screenText({x:view.x+view.w/2,y:view.y+view.h/2,'text-anchor':'middle',style:`fill:var(--red);stroke:#fff;stroke-width:${4*px};paint-order:stroke;font-weight:700;font-size:${14*px}px`}).textContent='Inget ritat – se varningarna under kartan'}
+function draw(){queueMicrotask(nordvisa);
+ derive();
+ if(cqi!==lastCqi){tom=false;lastCqi=cqi}
+ document.body.classList.toggle('tom',tom);
+ const ren=tom||visa||!!bred&&bred()>30000,ihopslagen=visa&&ihop;
+ document.querySelectorAll('#gen input').forEach(i=>{const k=i.dataset.k;if(['rikt','gv','gh'].includes(k)&&i!==document.activeElement&&isFinite(s.g[k]))i.value=Math.round(s.g[k])});
+ try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+ const g=s.g,warn=[],map=$('map'),res=$('res');map.textContent=res.textContent=$('warn').textContent=$('live').textContent='';handles=[];lines2=[];
+ const list=[];
+ s.w.forEach(w=>{if(DB[w.n].a[w.am][3]){if(!(w.f>=50)){if(w.fEgen===undefined)w.fEgen=w.f>=0?w.f:0;w.f=50}}else if(w.fEgen!==undefined){if(w.f===50)w.f=w.fEgen;delete w.fEgen}});
+ s.w.forEach((w,n)=>{if(!(span(w)<=2000)){warn.push(`${nm(w)}: vinkeln från vänster till höger skjutgräns får vara högst 2 000 mils. Kontrollera att gränserna inte är omkastade.`);return}
+  if(!(w.front>=0&&w.f>=0)){warn.push(`${nm(w)}: fyll i bredd och f.`);return}
+  if(!(w.amin>=0&&w.amax>=0)){warn.push(`${nm(w)}: fyll i Amin och Amax.`);return}
+  if(w.amax<=w.amin){warn.push(`${nm(w)}: Amax måste vara större än Amin.`);return}
+  if(w.typ==='mot'&&!(w.skog>=0)){warn.push(`${nm(w)}: fyll i avståndet till skogsbrynet.`);return}
+  const o=calc(w);
+  if(w.amax>o.D){warn.push(nm(w)+': Amax är längre än Dmax.');return}
+  list.push({w,n:n+1,ox:w.x||0,oy:w.y||0,dl:delta(w),col:farg(w),...o});
+  if(w.amin<w.f+o.k&&!o.pv)warn.push(nm(w)+': Amin är kortare än f + k.');
+  if(o.sharp&&w.amin<o.f+o.k)warn.push(`${nm(w)}: Amin ${fmt(w.amin)} m är för kort. Kortaste skjutavstånd är f + k = ${fmt(o.f+o.k)} m.`);
+  if(o.pv&&!o.sharp&&w.amin<o.k)warn.push(nm(w)+': kortaste skjutavstånd är k = 50 m.');
+  if(w.am.startsWith('12,7')&&w.amin<150)warn.push(nm(w)+': minst 150 m mot hårda mål.');
+  else if(!o.pv&&w.amin<50)warn.push(nm(w)+': minst 50 m mot hårda mål av stål.')});
+  for(const a of list)for(const b of list){if(a===b||(a.ox===b.ox&&a.oy===b.oy))continue;const poly=outline(a),sp=a.splint;
+  if([-b.w.front/2,0,b.w.front/2].some(d=>{const p=inv(a,tr(b,[d,0]));return inside(p,poly)||sp&&inside(p,sp)||a.pv&&pvZoner(a).some(z=>inside(p,z))}))warn.push(`${nm(b.w)}: eldställningen ligger inom riskområdet för ${nm(a.w)}.`)}
+ document.querySelectorAll('[data-lim]').forEach(i=>{const w=s.w[parseInt(i.dataset.lim,10)];if(w&&i!==document.activeElement)i.value=Math.round(w[i.dataset.lim.slice(-2)])});
+ document.querySelectorAll('[data-skog]').forEach(i=>{const w=s.w[+i.dataset.skog];if(w&&i!==document.activeElement&&isFinite(w.skog))i.value=w.skog});
+ document.querySelectorAll('[data-d]').forEach(i=>{const w=s.w[parseInt(i.dataset.d,10)],v=w&&w[i.dataset.d.replace(/^\d+/,'')];if(w&&i!==document.activeElement&&isFinite(v))i.value=v});
+ document.querySelectorAll('[data-m]').forEach(i=>{const w=s.w[+i.dataset.m];if(w&&i!==document.activeElement&&isFinite(mid(w)))i.value=Math.round(mid(w))%6400});
+ document.querySelectorAll('[data-namn]').forEach(i=>{const w=s.w[+i.dataset.namn];if(w){i.placeholder=`Moment ${+i.dataset.namn+1}`;if(i!==document.activeElement)i.value=w.namn||''}});
+ document.querySelectorAll('[data-t]').forEach(e=>{const w=s.w[parseInt(e.dataset.t,10)];if(w)e.value=w[e.dataset.t.replace(/^\d+/,'')]});
+ document.querySelectorAll('[data-pos]').forEach(i=>{const w=s.w[parseInt(i.dataset.pos,10)];if(w&&i!==document.activeElement)i.value=Math.round(w[i.dataset.pos.slice(-1)]||0)});
+ $('warn').append(...warn.map(t=>el('li',{textContent:t})));
+ controls();
+ ejritade=s.w.filter(w=>!list.some(o=>o.w===w));
+ if(!list.length){$('cqsel').textContent='';tomkarta(map);return}
+ const tan=o=>Math.tan(R(span(o.w)/2)),am=o=>o.w.front/2+o.w.amin*tan(o),bm=o=>o.w.front/2+o.w.amax*tan(o);
+ const top=list.reduce((m,o)=>o.h>m.h?o:m);
+ const xs2=list.flatMap(o=>[...outline(o),...o.splint||[]].map(p=>tr(o,p)[0])),total=Math.max(...xs2)-Math.min(...xs2);
+ if(!list.some(o=>o.w===cqi))cqi=list[0].w;
+ const act=list.find(o=>o.w===cqi),ax=act.ox,ay=act.oy,t=tan(act),a=am(act),b=bm(act),W=act.w.front/2;
+ if(drag)view=drag.view;else{
+  const P=[];
+  if(zoom){P.length=0;for(const o of[list.find(o=>o.w===cqi)||list[0]]){const sd=bm(o)*1.15;for(const p of[[-sd,o.w.amax*1.2],[sd,o.w.amax*1.2],[-sd,0],[sd,0]])P.push(tr(o,p));if(o.w.typ==='mot')P.push(tr(o,[0,o.w.skog*1.1]))}}
+  else for(const o of list)for(const p of[...outline(o),...o.splint||[]])P.push(tr(o,p));
+  const kvot=(full||dator&&!exporterar)&&map.clientWidth?map.clientHeight/map.clientWidth:1.1;
+  const Q=P.map(p=>turn(...p)),xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const w=Math.max((x1-x0)*(zoom?1.65:1.2),(y1-y0)*(tom||visa?1.4:1.2)/kvot,zoom?80:200);
+  const bw=bred?bred():w;
+  // inzoomat förbi helbilden: håll det valda vapnets eldställning nära nederkanten
+  let mx=(x0+x1)/2,my=(y0+y1)/2;
+  if(bred&&bw<w){const p=turn(ax,ay),q=turn(...tr(act,[0,1]));mx=p[0]+(q[0]-p[0])*bw*.36;my=p[1]+(q[1]-p[1])*bw*.36}
+  const nyckel=[zoom,zoom&&s.w.indexOf(cqi),visa,(full||dator)&&map.clientHeight,map.clientWidth].join();
+  if(view&&!passaom&&nyckel===visnyckel){const sw_=bred?bred():view.w,cx=view.x+view.w/2+pan[0]-tompan[0],cy=view.y+view.h/2+pan[1]-tompan[1];view={x:cx-sw_/2,y:cy-sw_*kvot/2,w:sw_,h:sw_*kvot}}
+  else view={x:mx-bw/2+pan[0],y:my-bw*kvot/2+pan[1],w:bw,h:bw*kvot};
+  passaom=false;visnyckel=nyckel}
+ tompan=[...pan];skalvy(map);if(allaon)map.style.touchAction='none';
+ map.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);osmfoljer();queueMicrotask(()=>stortext(map));
+ const sw=view.w/440,px=view.w/(dator&&exporterar?680:map.clientWidth||340);
+ const make=(t,a,to)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);to.append(e);return e};
+ kartlager(map,px,make);
+ const layer=make('g',{transform:`rotate(${rot()*180/Math.PI})`},map);
+ // figurer vrids med huvudriktningen, text hålls vågrät
+ let host=layer,cur=null;
+ const place=o=>{cur=o;host=o?make('g',{transform:`translate(${o.ox} ${-o.oy}) rotate(${o.dl*180/Math.PI})`},layer):layer};
+ const add=(t,a)=>{if(t!=='text')return make(t,a,host);const[x,y]=turn(...(cur?tr(cur,[a.x,-a.y]):[a.x,-a.y]));return make(t,{...a,x,y},map)};
+ const screenText=a=>make('text',a,map);
+ const line=(d,col,o=.08)=>add('path',{d,style:`fill:var(${col});fill-opacity:${o};stroke:var(${col});stroke-width:${sw}`});
+ const former=[];let nu=null;
+ const form=(d,col,o=.08,streck=false)=>former.push({d,col,o,streck,t:`translate(${nu.ox} ${-nu.oy}) rotate(${nu.dl*180/Math.PI})`});
+ list.forEach(o=>{
+  nu=o;
+  const p=([x,y],m=1)=>`${x*m} ${-y}`,pts=o.pts,P=pts[pts.length-1],head=pts.slice(0,-1),vp=o.vs.pts,PV=vp[vp.length-1],vhead=vp.slice(0,-1);
+  form('M'+head.map(q=>p(q)).join('L')+`L${p(P)}A${o.h} ${o.h} 0 0 0 ${o.W} ${-o.h}L${-o.W} ${-o.h}A${o.h} ${o.h} 0 0 0 ${p(PV,-1)}`+vhead.reverse().map(q=>'L'+p(q,-1)).join('')+'Z',o.col);
+  if(o.pv){const sec=(ang,r,dir)=>{const x=r*Math.sin(ang),y=-dir*r*Math.cos(ang);form(`M${-o.W} 0L${-o.W-x} ${y}L${o.W+x} ${y}L${o.W} 0Z`,o.col,.2)};
+   sec(R(span(o.w)/2+o.pv),70,-1);sec(R(span(o.w)/2+o.N),o.k,1)}});
+ for(const o of list)if(o.splint){nu=o;form('M'+o.splint.map(([x,y])=>`${x} ${-y}`).join('L')+'Z','--amber',.12,true)}
+ ritaGranser(layer,make,former,px,ren,ihopslagen);
+ if(!ren)for(const o of list)if(o.splint&&o.w===cqi){place(o);add('text',{x:0,y:-(o.w.amax+o.k)-5*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:600;font-size:${13*px}px`}).textContent=`splitter k ${fmt(o.k)} m`}
+ const seen=new Set();
+ for(const o of ren?[]:list){const key=[o.ox,o.oy,o.w.gv,o.w.gh,o.w.amin,o.w.amax,o.w.front].join();if(seen.has(key))continue;seen.add(key);place(o);const n=am(o),f=bm(o);
+  add('path',{d:`M${-n} ${-o.w.amin}L${-f} ${-o.w.amax}L${f} ${-o.w.amax}L${n} ${-o.w.amin}Z`,style:'fill:var(--ink);fill-opacity:.3'})}
+ place(null);
+ {for(const o of ren?[]:list){if(o.w.typ!=='mot')continue;place(o);const e=bm(o)*1.5,on=o===act;add('line',{x1:-e,x2:e,y1:-o.w.skog,y2:-o.w.skog,style:`stroke:var(--green);stroke-width:${px*(on?2:1.5)};stroke-opacity:${on?1:.55}`})}place(null)}
+ dekor(map,make,screenText,px);
+ place(act);cqLines(list,add,px,ren);place(null);
+ const knob=(k,vx,vy,text,col='--ink',off=0,p=[0,0],up=0,abs=null)=>{if(act.w.last&&k!=='pos')return;const[sx,sy]=turn(vx,vy),[x,y]=abs?turn(...abs):off||up?turn(clamp(sx+off*px,view.x+16*px,view.x+view.w-16*px),clamp(sy-up*px,view.y+16*px,view.y+view.h-16*px)):[vx,vy],[tx,ty]=turn(x,y),left=abs?tx>view.x+70*px:(off&&tx<sx)||tx>view.x+view.w*.82||((k==='pos'||k==='rikt')&&tx>view.x+view.w*.6)||(k==='gv'&&tx>view.x+view.w*.22);handles.push({k,x,y,vx,vy,p,w:k==='pos'?cqi:null});
+  if((off||abs)&&drag&&drag.k===k)add('line',{x1:vx,y1:-vy,x2:x,y2:-y,style:`stroke:var(--ink);stroke-width:${1.5*px}`});
+  const hstil=`fill:var(${KEYOF[k]===selected||(drag&&drag.k===k)?col:'--card'});stroke:var(${col});stroke-width:${3*px};stroke-linejoin:round;cursor:grab`;
+  if(k==='rikt'){const r=(drag&&drag.k===k?19:14)*px;add('path',{class:'pil',d:`M0 ${-r*1.15}L${r*.85} ${r*.75}L0 ${r*.3}L${-r*.85} ${r*.75}Z`,transform:`translate(${x} ${-y}) rotate(${act.dl*180/Math.PI})`,style:hstil})}
+  else add('circle',{cx:x,cy:-y,r:(drag&&drag.k===k?15:10)*px,style:hstil});
+  const under=!zoom&&(k==='gv'||k==='gh'),mitt=k==='rikt';
+  screenText({x:mitt?clamp(tx,view.x+70*px,view.x+view.w-70*px):under?clamp(tx+(k==='gv'?-32:32)*px,view.x+48*px,view.x+view.w-48*px):tx+(left?-14:14)*px,y:ty+(mitt?30:under?27:4)*px,'text-anchor':mitt||under?'middle':left?'end':'start',style:`fill:var(--ink);stroke:var(--card);stroke-width:${3*px};paint-order:stroke;font-size:${12*px}px`}).textContent=text};
+ if(ren){
+  const satta=[];for(const o of list){const[tx,ty]=turn(o.ox,o.oy),bredd=(nm(o.w).length*7+10)*px;let rad=ty+20*px;while(satta.some(q=>Math.abs(q[0]-tx)<(q[2]+bredd)/2&&Math.abs(q[1]-rad)<14*px))rad+=15*px;satta.push([tx,rad,bredd]);if(!visa)handles.push({k:'pos',x:o.ox,y:o.oy,vx:o.ox,vy:o.oy,w:o.w,p:[0,0]});
+   add('circle',{cx:o.ox,cy:-o.oy,r:6*px,style:`fill:var(${o.col});stroke:#fff;stroke-width:${2*px}`});
+   screenText({x:tx,y:rad,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${3*px};paint-order:stroke;font-weight:600;font-size:${12*px}px`}).textContent=nm(o.w)}
+ }else{
+ const pv=[ax,ay],q=act.pts.find(p=>p[0]===act.wide);
+ // utgångspunkten och övriga eldställningar
+ if(list.some(o=>o.ox||o.oy))place(null),add('path',{d:`M${-8*px} 0H${8*px}M0 ${-8*px}V${8*px}`,style:`stroke:var(--ink);stroke-width:${1.5*px}`});
+ for(const o of list){if(o===act||(o.ox===ax&&o.oy===ay))continue;const[tx,ty]=turn(o.ox,o.oy);handles.push({k:'pos',x:o.ox,y:o.oy,vx:o.ox,vy:o.oy,w:o.w,p:[0,0]});
+  add('circle',{cx:o.ox,cy:-o.oy,r:9*px,style:`fill:var(${o.col});cursor:grab`});
+  screenText({x:tx,y:ty+4*px,'text-anchor':'middle',style:`fill:var(--card);font-weight:700;font-size:${11*px}px`}).textContent=o.n;
+  screenText({x:tx,y:ty+22*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${3*px};paint-order:stroke;font-size:${11*px}px`}).textContent=(o.w.last?'🔒 ':'')+nm(o.w)}
+ const tn=tan(act),slut=zoom?act.w.amax*1.12:act.h/Math.hypot(1,tn),fx=y=>Math.max(W+y*tn,15*px);
+ place(act);for(const m of[-1,1])for(const[col,bredd,streck]of[['--card',3.5,''],['--ink',1.3,`${9*px} ${5*px}`]])add('line',{class:'skgr',x1:m*W,y1:0,x2:m*(W+slut*tn),y2:-slut,style:`stroke:var(${col});stroke-width:${bredd*px};stroke-dasharray:${streck}`});place(null);
+ // reglaget sitter längst ut på linjen vid h, närmare eldställningen om den punkten ligger utanför kartan
+ const sy=[1,.85,.7,.55,.4,.3,.2,.12].map(v=>v*act.h/Math.hypot(1,tn)).find(y=>[-1,1].every(m=>{const[X,Y]=turn(...tr(act,[m*fx(y),y]));return X>view.x+16*px&&X<view.x+view.w-16*px&&Y>view.y+16*px&&Y<view.y+view.h-16*px}))||.12*act.h;
+ if(!zoom){{const[hx,hy]=turn(...tr(top,[0,top.h]));screenText({x:hx,y:Math.max(view.y+15*px,hy-(fx(sy)<48*px?17:6)*px),'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:600;font-size:${13*px}px`}).textContent=`h ${fmt(top.h)} m`}
+  knob('gv',...tr(act,[-fx(sy),sy]),`Skgr vä ${mils(act.w.gv)}`,act.col,0,pv);knob('gh',...tr(act,[fx(sy),sy]),`Skgr hö ${mils(act.w.gh)}`,act.col,0,pv)}
+ if(zoom){place(act);for(const[y,x]of[[act.w.amin,a],[act.w.amax,b]])add('line',{x1:-x,x2:x,y1:-y,y2:-y,style:`stroke:var(--ink);stroke-width:${2.5*px}`});place(null)}
+ const len=o=>zoom?o.w.amax*1.12:o.h*.68;
+ for(const o of list){place(o);const on=o===act;add('line',{x1:0,y1:0,x2:0,y2:-len(o),style:`stroke:var(${o.col});stroke-width:${(on?2.5:1.5)*px};stroke-dasharray:${12*px} ${4*px} ${2*px} ${4*px};stroke-opacity:${on?1:.6}`})}place(null);
+ knob('rikt',...tr(act,[0,len(act)*(zoom?.5:1)]),'Huvudskjutriktning',act.col,0,pv);
+ lines2=list.map(o=>({o,len:len(o)}));
+ knob('amax',...tr(act,[0,act.w.amax]),'Amax');
+ // hjälplinje där f börjar
+ {const y0=Math.max(0,act.w.amin-act.f),xl=W+y0*t;place(act);add('line',{x1:-xl,x2:xl,y1:-y0,y2:-y0,style:`stroke:var(--ink);stroke-width:${1.5*px};stroke-dasharray:${4*px} ${3*px}`});place(null)}
+ if(zoom){knob('amin',...tr(act,[0,act.w.amin]),'Amin','--ink',48,[0,0],Math.max(0,38-act.w.amin/px));knob('front',...tr(act,[-W,0]),'Bredd','--ink',-48);knob('gv',...tr(act,[-b,act.w.amax]),`Skgr vä ${mils(act.w.gv)}`,act.col,0,pv);knob('gh',...tr(act,[b,act.w.amax]),`Skgr hö ${mils(act.w.gh)}`,act.col,0,pv)}
+ if(act.w.typ==='mot')knob('skog',...tr(act,[-bm(act)*1.5,act.w.skog]),'Skog','--green');
+ knob('pos',ax,ay,(act.w.last?'🔒 ':'')+nm(act.w),act.col);
+ // Amin (i helbilden) och f läggs sist, på första lediga plats till vänster om eldställningen, och alltid inom kartan
+ {const put=(k,vx,vy,text)=>{const S=turn(vx,vy),P=turn(ax,ay),taken=handles.map(h=>turn(h.x,h.y));
+   const at=(dx,dy)=>[clamp(Math.min(S[0],P[0])-dx*px,view.x+16*px,view.x+view.w-16*px),clamp(S[1]+dy*px,view.y+48*px,view.y+view.h-30*px)];
+   const slots=[46,100].flatMap(dx=>[0,-36,36,-72,72,-108,108].map(dy=>at(dx,dy)));
+   knob(k,vx,vy,text,'--ink',0,[0,0],0,slots.find(p=>taken.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>=30*px))||slots[0])};
+  if(!zoom)put('amin',...tr(act,[0,act.w.amin]),'Amin');
+  const y0=Math.max(0,act.w.amin-act.f);put('f',...tr(act,[-(W+y0*t),y0]),`f ${fmt(act.w.f)} m`)}
+ }
+ $('live').textContent=ren?'':`${nm(act.w)}: huvudskjutriktning ${mils(g.rikt)} mils, ${fmt(span(act.w))} mils mellan skjutgränserna. Längst h ${fmt(top.h)} m, total riskbredd ${fmt(total)} m.`;
+ if(drag&&drag.k==='pos'){screenText({x:view.x+view.w/2,y:view.y+24*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${5*px};paint-order:stroke;font-weight:700;font-size:${18*px}px`}).textContent=`${nm(act.w)}: höger ${fmt(ax)} m, fram ${fmt(ay)} m`}
+ else if(drag&&(drag.k==='gv'||drag.k==='gh')){screenText({x:view.x+view.w/2,y:view.y+24*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${5*px};paint-order:stroke;font-weight:700;font-size:${20*px}px`}).textContent=`${nm(act.w)}, ${drag.k==='gv'?'skgr vä':'skgr hö'} ${mils(act.w[drag.k])} mils`}
+ else if(drag&&['skog','amin','amax','front','f'].includes(drag.k)){screenText({x:view.x+view.w/2,y:view.y+24*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${5*px};paint-order:stroke;font-weight:700;font-size:${20*px}px`}).textContent=`${nm(act.w)}, ${MEASURE[drag.k][0]} ${fmt(act.w[drag.k])} m`}
+ else if(drag&&drag.k==='rikt'){screenText({x:view.x+view.w/2,y:view.y+24*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${5*px};paint-order:stroke;font-weight:700;font-size:${18*px}px`}).textContent=`${nm(act.w)}, riktning ${mils(g.rikt)} mils`}
+ else if(drag&&drag.k!=='slider'){const k=KEYOF[drag.k],m=MEASURE[k];screenText({x:view.x+view.w/2,y:view.y+24*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${5*px};paint-order:stroke;font-weight:700;font-size:${20*px}px`}).textContent=`${m[0]} ${BEARING[k]?mils(g[k]):fmt(g[k])} ${m[1]}`}
+ if(ejritade.length){const t=`EJ RITAT: ${ejritade.map(nm).join(', ')}`;screenText({x:view.x+8*px,y:view.y+(full?48:44)*px,style:`fill:var(--red);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:700;font-size:${13*px}px`}).textContent=t.length>42?`EJ RITAT: ${ejritade.length} moment`:t}
+ ritaVerktyg(map,make,px);
+ res.textContent='';
+ list.forEach(o=>{const kort=el('section',{className:'rk'});kort.style.borderColor=`var(${o.col})`;
+  kort.append(el('h3',{textContent:`${nm(o.w)} – ${o.w.n}`}));const dl=el('dl');kort.append(dl);
+  const sp=(o.splint||[]).map(p=>p[0]),br=Math.max(o.wide,...sp)+Math.max(o.vs.wide,...sp),lika=o.vs.c===o.c;
+  [['h · längd',`${fmt(o.h)} m`,1],[lika?'c · sida':'c vä / hö (m)',lika?`${fmt(o.c)} m`:`${fmt(o.vs.c)} / ${fmt(o.c)}`,1],['Riskbredd',`${fmt(br)} m`,1],
+   ['l · efter Amax',`${fmt(o.l)} m`],['V · vinkel',`${o.V} mils`],['Ys · studshöjd',`${fmt(o.Y)} m`],['Dmax',`${fmt(o.D)} m`]].forEach(([t,v,stor])=>{const d=el('div',{className:stor?'stor':''});d.append(el('dt',{textContent:t}),el('dd',{textContent:v}));dl.append(d)});
+  kort.append(utrDel(o));res.append(kort)});
+ if(list.some(o=>o.sharp))$('warn').append(el('li',{textContent:'Skarp ammunition och rökgranat: splitterzonen är appens tolkning av SäkR och är inte kontrollerad mot figurerna. Använd den inte som underlag för skarp skjutning utan egen konstruktion enligt SäkR.',style:'color:var(--red);font-weight:700'}));
+ if(list.some(o=>o.pv))$('warn').append(el('li',{textContent:'Pv-vapen: riskområde bakåt u = 70 m. Ingen får stå i tryckzonen.'}))}
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const step=(v,n)=>Math.round(v/n)*n;
+// Söker det värde på ett mått som ger önskad längd (h) eller halvbredd på riskområdet
+function solve(key,lo,hi,goal,prop){const old=s.g[key];
+ for(let i=0;i<30;i++){const m=(lo+hi)/2;s.g[key]=m;if(Math.max(...s.w.map(w=>calc(w)[prop]))<goal)lo=m;else hi=m}
+ s.g[key]=old;return(lo+hi)/2}
+function move(k,x,y){const g=s.g;
+ if(k==='pos'){const w=drag.w;if(w.last)return;w.x=clamp(step(x,5),-20000,20000);w.y=clamp(step(y,5),-20000,20000);return}
+ // Amin, Amax och bredd mäts från det valda vapnets eldställning
+ if(cqi)[x,y]=inv({ox:cqi.x||0,oy:cqi.y||0,dl:delta(cqi)},[x,y]);
+ if((k==='amin'||k==='amax')&&cqi)setDist(cqi,k,y);
+ if(k==='front'&&cqi&&!cqi.last)cqi.front=clamp(step(2*Math.abs(x),5),0,2000);
+ if(k==='f'&&cqi)setDist(cqi,'f',Math.min(cqi.amin-y,Math.ceil(cqi.amin/5)*5));
+ if(k==='skog'&&cqi&&!cqi.last)cqi.skog=Math.max(0,step(y,10))}
+const svg=$('map');
+const bearing=(e,c=[0,0])=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return Math.atan2(p.x-c[0],c[1]-p.y)/R(1)};
+const where=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());const a=rot();return[p.x*Math.cos(a)+p.y*Math.sin(a),p.x*Math.sin(a)-p.y*Math.cos(a)]};
+function near(cx,cy){const m=svg.getScreenCTM();if(!m)return;
+ const d=h=>{const p=new DOMPoint(...turn(h.x,h.y)).matrixTransform(m);return Math.hypot(p.x-cx,p.y-cy)};
+ const h=[...handles].sort((a,b)=>d(a)-d(b))[0];if(h&&d(h)<=36)return h;
+ const onAxis=()=>{const p=new DOMPoint(cx,cy).matrixTransform(m.inverse()),a=rot(),P=[p.x*Math.cos(a)+p.y*Math.sin(a),p.x*Math.sin(a)-p.y*Math.cos(a)],unit=1/m.a;
+  const hits=lines2.filter(l=>!l.o.w.last).map(l=>{const[x,y]=inv(l.o,P);return{l,x,y}}).filter(q=>Math.abs(q.x)<=14*unit&&q.y>30*unit&&q.y<=q.l.len+14*unit).sort((u,v)=>Math.abs(u.x)-Math.abs(v.x)||(v.l.o.w===cqi)-(u.l.o.w===cqi));
+  if(hits[0]){const o=hits[0].l.o;return{k:'rikt',w:o.w,p:[o.ox,o.oy],x:P[0],y:P[1],vx:P[0],vy:P[1]}}};
+ if(tom||visa)return;
+ if(!zoom)return onAxis();
+ // annars: närmaste linje, så att man kan ta tag var som helst på den
+ const p=new DOMPoint(cx,cy).matrixTransform(m.inverse()),a=rot(),x=p.x*Math.cos(a)+p.y*Math.sin(a),y=p.x*Math.sin(a)-p.y*Math.cos(a),g=s.g,unit=1/m.a;if(!cqi||cqi.last)return;const W=cqi.front/2;
+ const t=Math.tan(R(span(cqi)/2)),[lx,ly]=inv({ox:cqi.x||0,oy:cqi.y||0,dl:delta(cqi)},[x,y]);
+ const lines=[['amin',cqi.amin,W+cqi.amin*t,lx,ly],['amax',cqi.amax,W+cqi.amax*t,lx,ly]];if(cqi.typ==='mot')lines.push(['skog',cqi.skog,(W+cqi.amax*t)*1.5,lx,ly]);
+ const hit=lines.filter(l=>Math.abs(l[3])<=l[2]+10*unit&&Math.abs(l[4]-l[1])<=22*unit).sort((u,v)=>Math.abs(u[4]-u[1])-Math.abs(v[4]-v[1]))[0];
+ if(!hit)return onAxis();{const k=hit[0],o={ox:cqi.x||0,oy:cqi.y||0,dl:delta(cqi)},[vx,vy]=tr(o,[lx,hit[1]]);return{k,x:vx,y:vy,vx,vy}}}
+// Sidan ska kunna rullas över kartan, men inte när man drar i ett handtag
+svg.addEventListener('touchstart',e=>{if(near(e.touches[0].clientX,e.touches[0].clientY))e.preventDefault()},{passive:false});
+svg.addEventListener('pointerdown',e=>{const h=near(e.clientX,e.clientY);if(!h||drag)return;e.preventDefault();
+ const[x,y]=where(e);selected=KEYOF[h.k]||selected;if(h.k==='pos')tom=false;if(h.k==='pos'||(h.k==='rikt'&&h.w))cqi=h.w;const c=turn(...(h.p||[0,0]));drag={sx:e.clientX,sy:e.clientY,k:h.k,w:h.w,c,id:e.pointerId,b0:bearing(e,c),v0:h.k==='rikt'?mid(cqi):cqi?span(cqi):0,dx:h.vx-x,dy:h.vy-y,view};svg.setPointerCapture(e.pointerId);draw()});
+svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)return;drag.moved=true}if(drag.k==='rikt'){turnOne(cqi,mod(drag.v0+mod(bearing(e,drag.c)-drag.b0+3200)-3200))}else if(drag.k==='gv'||drag.k==='gh'){const d=mod(bearing(e,drag.c)-drag.b0+3200)-3200;setSpan(cqi,drag.k,drag.v0+(drag.k==='gh'?d:-d))}else{const[x,y]=where(e);move(drag.k,x+drag.dx,y+drag.dy)}sync();later()});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;draw()};
+svg.addEventListener('pointerup',drop);svg.addEventListener('pointercancel',drop);
+// Långtryck: kopiera eller radera på Est, klistra in på tom yta
+let clip=null,removed=null,press=null,undotid=0;
+const menu=$('menu'),closeMenu=()=>{menu.hidden=true};
+const cancelPress=()=>{if(press){clearTimeout(press.t);press=null}};
+function openMenu(cx,cy,title,items){menu.textContent='';menu.append(el('small',{textContent:title}));
+ items.forEach(([text,fn,off,cls])=>{const b=el('button',{type:'button',textContent:text,disabled:!!off,className:cls||''});b.setAttribute('role','menuitem');b.onclick=()=>{closeMenu();fn()};menu.append(b)});
+ menu.hidden=false;const r=menu.getBoundingClientRect(),above=cy-r.height-24;
+ menu.style.left=clamp(cx-r.width/2,8,innerWidth-r.width-8)+'px';menu.style.top=(above>8?above:Math.min(cy+32,innerHeight-r.height-8))+'px'}
+function changed(){build();draw()}
+// namnbytet visas högt upp, så att tangentbordet inte täcker det
+function rename(w){menu.textContent='';const i=nameInput(w);i.setAttribute('aria-label','Namn på moment/vapen');
+ i.onkeydown=e=>{if(e.key==='Enter')closeMenu()};
+ const ok=el('button',{type:'button',textContent:'Klar',onclick:closeMenu});
+ menu.append(el('small',{textContent:`Namn på moment/vapen (${w.n})`}),i,ok);menu.hidden=false;
+ menu.style.left=Math.max(8,(innerWidth-menu.getBoundingClientRect().width)/2)+'px';menu.style.top='calc(env(safe-area-inset-top,0px) + 12px)';
+ i.focus({preventScroll:true});i.select()}
+function removeWeapon(w){const i=s.w.indexOf(w);if(i<0||w.last)return;removed={w,i};$('undo').textContent=`Ångra radering av ${nm(w)}`;s.w.splice(i,1);$('undo').hidden=false;clearTimeout(undotid);undotid=setTimeout(()=>{$('undo').hidden=true;removed=null},15000);changed()}
+$('undo').onclick=()=>{if(!removed)return;s.w.splice(removed.i,0,removed.w);cqi=removed.w;removed=null;$('undo').hidden=true;changed()};
+function pasteAt(x,y){const w={...clip,farg:ledigFarg(),last:false,namn:clip.namn?`${clip.namn} (kopia)`.slice(0,24):'',x:clamp(step(x,5),-20000,20000),y:clamp(step(y,5),-20000,20000)};s.w.push(w);cqi=w;changed()}
+function longPress(cx,cy,pos){if(visa)return;tryck=null;const h=near(cx,cy);
+ if(drag){drag=null;draw()}
+ if(h&&h.k==='pos'){const w=h.w||cqi;if(!w)return;cqi=w;draw();
+  openMenu(cx,cy,`${nm(w)} – ${w.n}`,[['Byt namn',()=>rename(w)],['Kopiera riskområdet',()=>{clip={...w}}],[w.last?'Lås upp riskområdet':'Lås riskområdet',()=>{w.last=!w.last;draw()}],['Radera riskområdet',()=>removeWeapon(w),!!w.last,'del']])}
+ else if(!h)openMenu(cx,cy,clip?`Kopierat: ${clip.namn||clip.n}`:'Inget kopierat än',[['Klistra in här',()=>pasteAt(...pos),!clip]])}
+svg.addEventListener('pointerdown',e=>{cancelPress();if(e.button>0)return;const cx=e.clientX,cy=e.clientY,pos=where(e),h=near(cx,cy);
+ if(h&&h.k!=='pos')return;
+ press={x:cx,y:cy,t:setTimeout(()=>{press=null;longPress(cx,cy,pos)},550)}});
+svg.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>=8)cancelPress()});
+['pointerup','pointercancel'].forEach(n=>svg.addEventListener(n,cancelPress));
+svg.addEventListener('contextmenu',e=>{e.preventDefault();if(menu.hidden){cancelPress();longPress(e.clientX,e.clientY,where(e))}});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))closeMenu()},true);
+addEventListener('scroll',()=>{if(!(menu.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))closeMenu()},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+$('zoom').onclick=e=>{zoom=!zoom;bred=null;pan=[0,0];e.target.textContent=zoom?'Visa hela riskområdet':'Zooma in på skjutområdet';e.target.setAttribute('aria-pressed',zoom);draw()};
+const BEARING={rikt:1};
+// tydliga yttergränser: ljus kant under en kraftig färglinje; sammanslaget läge visar bara den yttre konturen
+const LJUS={'--red':'#b3261e','--green':'#3f6b2a','--blue':'#1f5f99','--amber':'#8a5a00','--purple':'#6b3fa0','--teal':'#00747a','--pink':'#b0246f','--brown':'#7a4a2b','--ink':'#1d2419','--card':'#ffffff','--dim':'#5b6453','--line':'#c7ccbc'};
+function ritaGranser(layer,make,former,px,ren,samman){const stark=true,f=v=>`var(${v})`,kant='#fff';
+ const bana=(to,x,stil)=>make('path',{d:x.d,transform:x.t,style:stil},to);
+ if(!samman){for(const x of former)bana(layer,x,`fill:${f(x.col)};fill-opacity:${kb.bild?x.o*.8:x.o};stroke:none`);
+  for(const x of former){const b=stark?3:1.5,d=x.streck?`stroke-dasharray:${8*px} ${5*px}`:'';
+   if(stark)bana(layer,x,`fill:none;stroke:${kant};stroke-width:${(b+3)*px};stroke-linejoin:round`);
+   bana(layer,x,`fill:none;stroke:${f(x.col)};stroke-width:${b*px};stroke-linejoin:round;${d}`)}return}
+ const stor={x:-1e5,y:-1e5,width:2e5,height:2e5},mask=make('mask',{id:'utanfor',maskUnits:'userSpaceOnUse',...stor},make('defs',{},layer));
+ make('rect',{...stor,style:'fill:#fff'},mask);for(const x of former)bana(mask,x,'fill:#000');
+ const ton=make('g',{opacity:.14},layer);for(const x of former)bana(ton,x,'fill:#b3261e');
+ const ytter=make('g',{mask:'url(#utanfor)'},layer);
+ for(const[c,b]of[['#fff',13],['#b3261e',7]])for(const x of former)bana(ytter,x,`fill:none;stroke:${c};stroke-width:${b*px};stroke-linejoin:round`)}
+// tryck på tom yta avmarkerar
+let tryck=null;
+svg.addEventListener('pointerdown',e=>{tryck=!visa&&!tom&&!kb.mode&&menu.hidden&&e.button<=0&&!near(e.clientX,e.clientY)?{x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
+svg.addEventListener('pointerup',e=>{const t=tryck;tryck=null;if(t&&Date.now()-t.t<500&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8){tom=true;draw()}});
+// visningsläge och bildexport
+function vislage(){document.body.classList.toggle('visa',visa);$('visbtn').textContent=visa?'Avsluta visningsläget':'Visningsläge';$('ihopbtn').hidden=$('pngbtn').hidden=!visa;$('ihopbtn').setAttribute('aria-pressed',ihop);$('bildut').hidden=true}
+$('visbtn').onclick=()=>{visa=!visa;closeMenu();if(visa){kb.mode=null;kb.pts=[];kbui();zoom=false;$('zoom').textContent='Zooma in på skjutområdet';$('zoom').setAttribute('aria-pressed',false);bred=null;pan=[0,0]}vislage();draw()};
+let full=false;
+function helskarm(on){if(full===on)return;full=on;closeMenu();document.body.classList.toggle('full',on);
+ // även webbläsarens egen helskärm, där den tillåts
+ try{const p=on?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen();p&&p.catch(()=>{})}catch(e){}
+ pan=[0,0];draw()}
+$('fullbtn').onclick=()=>helskarm(true);$('fullstang').onclick=()=>helskarm(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)helskarm(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')helskarm(false)});
+$('ihopbtn').onclick=()=>{ihop=!ihop;vislage();draw()};
+const bildladda=src=>new Promise((ok,fel)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=fel;i.src=src});
+function radbryt(g,text,max){const ut=[];let r='';for(const o of text.split(' ')){const p=r?r+' '+o:o;if(r&&g.measureText(p).width>max){ut.push(r);r=o}else r=p}ut.push(r);return ut}
+async function osmbild(g,v,W,H){const c=latlon(v.x+v.w/2,v.y+v.h/2),z=Math.max(0,Math.min(s.lager==='flyg'?18:19,Math.ceil(zoomniva(c[0],v.w/W)-.5))),n=2**z;
+ const px=([lat,lon])=>{const r=lat*Math.PI/180;return[(lon+180)/360*n*256,(1-Math.asinh(Math.tan(r))/Math.PI)/2*n*256]};
+ const o=px([s.geo.lat,s.geo.lon]),pm=n*256/(40075016.686*Math.cos(s.geo.lat*Math.PI/180)),x0=o[0]+v.x*pm,y0=o[1]+v.y*pm,x1=x0+v.w*pm,y1=y0+v.h*pm,kx=W/(x1-x0),ky=H/(y1-y0),jobb=[];
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
+ for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++){if(ty<0||ty>=n)continue;
+  jobb.push(new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{g.drawImage(i,(tx*256-x0)*kx,(ty*256-y0)*ky,256*kx+1,256*ky+1);ok(true)};i.onerror=()=>ok(false);i.src=(s.lager==='flyg'?FLYG:ruta).replace('{z}',z).replace('{x}',((tx%n)+n)%n).replace('{y}',ty)}))}
+ const fick=await Promise.all(jobb);g.restore();g.kartaSaknas=fick.some(x=>!x)}
+async function bild(){const W=1600,H=1760,spar=[bred,pan,zoom,full,view,visnyckel];exporterar=true;passaom=true;bred=null;pan=[0,0];zoom=false;full=false;draw();
+ const k=svg.cloneNode(true),view_={...view};exporterar=false;[bred,pan,zoom,full,view,visnyckel]=spar;tompan=[...pan];draw();k.querySelectorAll('image').forEach(i=>i.remove());k.querySelectorAll('text').forEach(t=>{if(t.textContent.startsWith('Skala ca'))t.textContent=`Bredd ${fmt(view_.w)} m`});
+ k.setAttribute('xmlns','http://www.w3.org/2000/svg');k.setAttribute('width',W);k.setAttribute('height',H);k.setAttribute('style','font-family:system-ui,sans-serif');
+ const xml=new XMLSerializer().serializeToString(k).replace(/var\((--[a-z]+)\)/g,(m,v)=>LJUS[v]||'#000');
+ const lager=await bildladda('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml));
+ const rader=[],c=el('canvas'),g=c.getContext('2d');c.width=W;
+ const lagg=(t,stil='',farg='#1d2419')=>{g.font=`${stil} 30px system-ui,sans-serif`;radbryt(g,t,W-80).forEach(r=>rader.push([r,stil,farg]))};
+ lagg(`Riskområde ${new Date().toLocaleDateString('sv-SE')}${ihop?' – sammanslaget':''}`,'bold');
+ if(ejritade.length)lagg(`OFULLSTÄNDIG BILD. Ej ritat: ${ejritade.map(nm).join(', ')}.`,'bold','#b3261e');
+ s.w.forEach(w=>lagg(`${ejritade.includes(w)?'EJ RITAT – ':''}${nm(w)}: ${w.n}, ${w.am}. Skgr vä ${mils(w.gv)}, hö ${mils(w.gh)}. Amin ${fmt(w.amin)} m, Amax ${fmt(w.amax)} m.${w.typ!=='open'&&!DB[w.n].pv&&(w.upV||w.upH)?` Uppfångande skog: vä ${w.upV?'ja':'nej'}, hö ${w.upH?'ja':'nej'}.`:''}`,'',LJUS[farg(w)]));
+ $('warn').querySelectorAll('li').forEach(li=>lagg('VARNING: '+li.textContent,'bold','#b3261e'));
+ lagg(`Skjutgränser i mils räknade från ${s.nord==='geo'?'geografisk norr':'kartnorr (rutnätsnorr)'}.`);
+ lagg('Planeringsunderlag. Behörig personal ska kontrollräkna innan skarp skjutning. Bilden är inte i fast skala, använd skalstocken.');
+ c.height=H+40+rader.length*42;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+ if(!kb.bild)await osmbild(g,view_,W,H);
+ if(kb.bild){const i=await bildladda(kb.bild.src),m=W/view_.w,b=kb.bild;g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.globalAlpha=.9;g.drawImage(i,(b.x-view_.x)*m,(b.y-view_.y)*m,b.w*b.mpp*m,b.h*b.mpp*m);g.restore()}
+ const saknas=g.kartaSaknas;g.drawImage(lager,0,0,W,H);
+ if(!kb.bild){const t=saknas?'Delar av kartan kunde inte hämtas':s.lager==='flyg'?FLYGKALLA:'© OpenStreetMap contributors';g.font='24px system-ui,sans-serif';const tb=g.measureText(t).width;g.fillStyle='#fffd';g.fillRect(W-tb-20,H-38,tb+18,36);g.fillStyle='#1d2419';g.fillText(t,W-tb-11,H-12)}g.strokeStyle='#c7ccbc';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);
+ rader.forEach(([t,stil,farg],n)=>{g.font=`${stil} 30px system-ui,sans-serif`;g.fillStyle=farg;g.fillText(t,40,H+56+n*42)});
+ return c}
+const nedladdning=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+$('pngbtn').onclick=async()=>{const knapp=$('pngbtn');knapp.disabled=true;
+ try{const c=await bild(),blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+  const d=await Promise.race([nedladdning,new Promise(ok=>setTimeout(ok,2500,null))]);
+  let sparad=false;if(d){try{await d.save({filename:'riskomrade.png',data:blob});sparad=true}catch(e){}}
+  else if(!window.claude){const a=el('a',{href:URL.createObjectURL(blob),download:'riskomrade.png'});document.body.append(a);a.click();a.remove();sparad=true}
+  if(!sparad){$('bildimg').src=c.toDataURL('image/png');$('bildut').hidden=false}}
+ catch(e){$('bildut').hidden=false;$('bildut').firstElementChild.textContent='Bilden kunde inte skapas. Ta en skärmbild i stället.'}
+ knapp.disabled=false};
+// egen kartbild: ligger kvar på den här enheten, skickas ingenstans
+const KBKEY=KEY+'karta',kb={bild:null,mode:null,pts:[],drag:null};
+try{kb.bild=JSON.parse(localStorage.getItem(KBKEY))}catch(e){}
+// OpenStreetMap under ritningen. x = öster och y = söder i meter från utgångspunkten
+const M_PER_GRAD=111320;
+if(!s.geo||!isFinite(s.geo.lat)||!isFinite(s.geo.lon))s.geo={lat:59.3293,lon:18.0686};
+const latlon=(x,y)=>[s.geo.lat-y/M_PER_GRAD,s.geo.lon+x/(M_PER_GRAD*Math.cos(s.geo.lat*Math.PI/180))];
+const ruta='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const karta=window.L?L.map('osm',{zoomControl:false,attributionControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,zoomSnap:0,zoomAnimation:false,fadeAnimation:false}):null;
+const FLYG='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',FLYGKALLA='Flygfoto: Esri, Vantor, Earthstar Geographics, GIS User Community';
+const OSMKALLA='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+let grundlager=karta?L.tileLayer(ruta,{maxNativeZoom:19,maxZoom:23}).addTo(karta):null,ovlager=null;
+const zoomniva=(lat,mpp)=>Math.log2(156543.03392*Math.cos(lat*Math.PI/180)/mpp);
+let osmstorlek='';
+function osmfoljer(){const d=$('osm'),m=$('map'),b=m.clientWidth,h=m.clientHeight||b*view.h/view.w;
+ const rm=m.getBoundingClientRect(),rf=m.parentElement.getBoundingClientRect(),vx=rm.left-rf.left,oy=rm.top-rf.top;
+ Object.assign(d.style,{left:vx+'px',top:oy+'px',width:b+'px',height:h+'px',display:kb.bild?'none':''});
+ const k=$('osmkalla').style;k.display=kb.bild?'none':'';k.right=(rf.right-rm.right)+'px';k.bottom=(rf.bottom-rm.bottom)+'px';
+ if(!karta||kb.bild||!b)return;const ny=b+'x'+h;if(ny!==osmstorlek){osmstorlek=ny;karta.invalidateSize({animate:false})}
+ const mpp=view.w/b,z=zoomniva(s.geo.lat,mpp),o=karta.project([s.geo.lat,s.geo.lon],z);karta.setView(karta.unproject(o.add([(view.x+view.w/2)/mpp,(view.y+view.h/2)/mpp]),z),z,{animate:false})}
+const osmsag=t=>{$('osmtext').textContent=t;$('osmtext').hidden=!t};
+function osmga(){const t=$('osmpos').value.trim(),m=t.match(/(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)$/),lat=m&&+m[1].replace(',','.'),lon=m&&+m[2].replace(',','.');
+ if(!m||Math.abs(lat)>85||Math.abs(lon)>180){osmsag('Skriv latitud och longitud i decimalgrader, till exempel 59.3293, 18.0686.');return}
+ s.geo={lat,lon};passaom=true;pan=[0,0];tompan=[0,0];if(view)view={...view,x:-view.w/2,y:-view.h/2};osmsag('');draw()}
+$('osmga').onclick=osmga;$('osmpos').onkeydown=e=>{if(e.key==='Enter')osmga()};
+// mushjulet zoomar i helskärm, eller med Ctrl
+$('map').addEventListener('wheel',e=>{if(!full&&!dator&&!e.ctrlKey)return;e.preventDefault();const w=clamp(view.w*Math.exp(e.deltaY*.0015),BMIN,Math.max(BMAX,view.w)),m=skarm(e.clientX,e.clientY),k=1-w/view.w;pan=[pan[0]+(m[0]-view.x-view.w/2)*k,pan[1]+(m[1]-view.y-view.h/2)*k];bred=()=>w;draw()},{passive:false});
+addEventListener('resize',later);
+let allaon=false,alladrag=null;
+function allalage(on){allaon=on;$('allaflytt').setAttribute('aria-pressed',on);$('map').style.cursor=on?'move':'';
+ if(on){kb.mode=null;$('map').style.touchAction='none';const l=s.w.filter(w=>w.last).length;osmsag('Dra i kartan så flyttas alla riskområden.'+(l?` Låsta (${l} st) ligger kvar.`:'')+' Tryck på knappen igen när du är klar.')}else{osmsag('');draw()}}
+$('allaflytt').onclick=()=>allalage(!allaon);
+// ritar om utan att utsnittet flyttar sig
+function hallvy(v){draw();pan=[pan[0]+v.x-view.x,pan[1]+v.y-view.y];draw()}
+$('map').addEventListener('pointerdown',e=>{if(!allaon||visa||e.button>0)return;e.stopImmediatePropagation();e.preventDefault();if(alladrag||!view)return;const v={...view};
+ alladrag={id:e.pointerId,x:e.clientX,y:e.clientY,v,k:v.w/$('map').clientWidth,start:s.w.filter(w=>!w.last).map(w=>[w,w.x||0,w.y||0])};$('map').setPointerCapture(e.pointerId)},true);
+let allako=0;
+$('map').addEventListener('pointermove',e=>{const d=alladrag;if(!d||e.pointerId!==d.id)return;e.stopImmediatePropagation();const[dx,dy]=turn((e.clientX-d.x)*d.k,(e.clientY-d.y)*d.k);
+ for(const[w,x,y]of d.start){w.x=clamp(step(x+dx,5),-20000,20000);w.y=clamp(step(y+dy,5),-20000,20000)}
+ if(!allako)allako=requestAnimationFrame(()=>{allako=0;hallvy(d.v)})},true);
+['pointerup','pointercancel'].forEach(n=>$('map').addEventListener(n,e=>{if(alladrag&&e.pointerId===alladrag.id){const v=alladrag.v;alladrag=null;hallvy(v)}},true));
+$('map').addEventListener('touchstart',e=>{if(allaon)e.preventDefault()},{passive:false});
+$('map').addEventListener('contextmenu',e=>{if(allaon){e.preventDefault();e.stopImmediatePropagation()}},true);
+$('nord').onchange=e=>{s.nord=e.target.value;draw()};
+function kbspara(){try{kb.bild?localStorage.setItem(KBKEY,JSON.stringify(kb.bild)):localStorage.removeItem(KBKEY);return true}catch(e){return false}}
+function kartlager(map,px,make){const b=kb.bild;if(!b)return;
+ if(b.mpp==null){b.mpp=view.w/b.w;b.x=view.x;b.y=view.y+(view.h-b.h*b.mpp)/2;kbspara()}
+ make('image',{href:b.src,x:b.x,y:b.y,width:b.w*b.mpp,height:b.h*b.mpp,preserveAspectRatio:'none',opacity:.9},map);
+ queueMicrotask(()=>kb.pts.forEach(([x,y])=>make('circle',{cx:x,cy:y,r:6*px,style:'fill:none;stroke:#e0007a;stroke-width:'+3*px},map)))}
+function kbui(text){const har=!!kb.bild;['kbflytt','kbskala','kbbort'].forEach(i=>$(i).hidden=!har);$('kbval').textContent=har?'Byt karta':'Lägg in kartbild';
+ $('kbflytt').setAttribute('aria-pressed',kb.mode==='flytt');$('kbskala').setAttribute('aria-pressed',kb.mode==='skala');
+ const tryckt=kb.mode==='skala'&&!kb.pts.length&&!!kb.bild?.ptw;$('kbmatt').hidden=!(tryckt||kb.mode==='skala'&&kb.pts.length===2);
+ $('kbm').placeholder=tryckt?'Tryckt skala 1: (t.ex. 10000)':'Avstånd i meter';$('kbm').setAttribute('aria-label',tryckt?'PDF-kartans tryckta skala':'Avstånd mellan punkterna i meter');$('kbtext').hidden=!text;$('kbtext').textContent=text||'';draw()}
+function kbmode(m){if(allaon)allalage(false);kb.mode=kb.mode===m?null:m;kb.pts=[];kb.drag=null;
+ $('kbm').value='';kbui(kb.mode==='skala'&&kb.bild?.ptw?'Skriv kartans tryckta skala, eller tryck på två punkter med känt avstånd (till exempel två rutnätslinjer).':kb.mode==='flytt'?'Dra i kartan så att den hamnar rätt mot eldställningen. Tryck på knappen igen när du är klar.':kb.mode==='skala'?'Tryck på två punkter med känt avstånd, till exempel två rutnätslinjer (1 000 m mellan varje). Välj gärna linjer långt ifrån varandra.':'')}
+$('kbval').onclick=()=>$('kbfil').click();$('kbflytt').onclick=()=>kbmode('flytt');$('kbskala').onclick=()=>kbmode('skala');
+$('kbbort').onclick=()=>{kb.bild=null;kb.mode=null;kb.pts=[];kbspara();kbui()};
+function kbny(src,w,h,extra,text){kb.bild={src,w,h,mpp:null,...extra};kb.mode=null;kb.pts=[];draw();const ok=kbspara();
+ kbui(text+(ok?'':' Bilden är för stor för att sparas och försvinner när sidan laddas om.'))}
+const KBINFO='Kartan antas ha norr uppåt. Ställ in skalan först och flytta sedan kartan på plats.';
+// PDF-läsaren hämtas först när den behövs
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const skript=src=>new Promise((ok,fel)=>{const e=el('script',{src});e.onload=ok;e.onerror=()=>{e.remove();fel(new Error('nät'))};document.head.append(e)});
+async function kbpdf(f){
+ if(!window.pdfjsLib){await skript(PDFJS+'pdf.min.js')}
+ if(!window.pdfjsWorker)await skript(PDFJS+'pdf.worker.min.js');
+ const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;
+ try{const sida=await doc.getPage(1),bas=sida.getViewport({scale:1}),vp=sida.getViewport({scale:Math.min(6,2800/Math.max(bas.width,bas.height))}),
+   c=el('canvas',{width:Math.round(vp.width),height:Math.round(vp.height)}),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  await sida.render({canvasContext:g,viewport:vp}).promise;
+  kbny(c.toDataURL('image/jpeg',.85),c.width,c.height,{ptw:bas.width},(doc.numPages>1?`PDF:en har ${doc.numPages} sidor, sidan 1 visas. `:'')+KBINFO)}
+ finally{doc.destroy()}}
+$('kbfil').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){kb.mode=null;kbui('Läser in PDF-kartan …');
+  kbpdf(f).catch(x=>kbui(x.message==='nät'?'PDF-läsaren kunde inte hämtas. Kontrollera nätet och försök igen.':'PDF:en gick inte att läsa. Lösenordsskyddade filer fungerar inte.'));return}
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=el('canvas',{width:Math.round(im.width*k),height:Math.round(im.height*k)});c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  kbny(c.toDataURL('image/jpeg',.85),c.width,c.height,{},KBINFO)};
+ im.onerror=()=>{URL.revokeObjectURL(url);kbui('Bilden gick inte att läsa. Prova en skärmbild (PNG eller JPG) eller en PDF.')};im.src=url};
+$('kbok').onclick=()=>{const m=+$('kbm').value,[a,b]=kb.pts,i=kb.bild;
+ if(!kb.pts.length&&i.ptw){if(!(m>=100)){kbui('Skriv skaltalet, till exempel 10000.');return}
+  const k=i.ptw/72*.0254*m/(i.w*i.mpp),cx=view.x+view.w/2,cy=view.y+view.h/2;i.mpp*=k;i.x=cx+(i.x-cx)*k;i.y=cy+(i.y-cy)*k}
+ else{const d=a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):0;if(!(m>0)||!(d>0)){kbui('Fyll i avståndet i meter.');return}
+  const k=m/d;i.mpp*=k;i.x=a[0]+(i.x-a[0])*k;i.y=a[1]+(i.y-a[1])*k}
+ $('kbm').value='';kb.mode=null;kb.pts=[];kbspara();
+ kbui('Skalan är inställd. Kontrollera den mot kartans rutnät och skalstocken uppe till vänster.')};
+const kbp=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+// i kartlägena får handtag och långtryck inte reagera
+svg.addEventListener('pointerdown',e=>{if(!kb.mode)return;e.stopImmediatePropagation();e.preventDefault();
+ if(kb.mode==='skala'){if(kb.pts.length>=2)kb.pts=[];kb.pts.push(kbp(e));kbui(kb.pts.length<2?'Tryck på den andra punkten.':'Skriv avståndet mellan punkterna.');return}
+ if(!kb.drag){kb.drag={id:e.pointerId,p:kbp(e),x:kb.bild.x,y:kb.bild.y};svg.setPointerCapture(e.pointerId)}},true);
+svg.addEventListener('pointermove',e=>{const d=kb.drag;if(!d||e.pointerId!==d.id)return;const p=kbp(e);kb.bild.x=d.x+p[0]-d.p[0];kb.bild.y=d.y+p[1]-d.p[1];later()});
+['pointerup','pointercancel'].forEach(n=>svg.addEventListener(n,e=>{if(kb.drag&&e.pointerId===kb.drag.id){kb.drag=null;kbspara()}}));
+svg.addEventListener('touchstart',e=>{if(kb.mode)e.preventDefault()},{passive:false});
+svg.addEventListener('contextmenu',e=>{if(kb.mode){e.preventDefault();e.stopImmediatePropagation()}},true);
+// skala: en CSS-pixel räknas som 1/96 tum, så skalan på en skärm är ungefärlig
+const MPX=.0254/96,BMIN=100,BMAX=2000000;
+const bredd=()=>svg.clientWidth||340;
+function skaltal(m){return Math.round(view.w/(bredd()*MPX)/100)*100}
+function skalvy(m){m.style.touchAction=bred||kb.mode?'none':'';const n=Math.round(view.w/(bredd()*MPX));
+ document.querySelectorAll('#skala button').forEach(b=>{const v=+b.dataset.n;b.setAttribute('aria-pressed',v?!!bred&&Math.abs(n-v)<v*.005:!bred)});
+ $('fullallt').hidden=false;const r=$('zr');if(r!==document.activeElement)r.value=Math.round(1000*Math.log(BMAX/view.w)/Math.log(BMAX/BMIN))}
+// nyp med två fingrar för att zooma i helskärm
+const fingrar=new Map();let nyp=null,fore=null;
+const skarm=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+const tva=()=>{const[a,b]=[...fingrar.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+svg.addEventListener('pointerdown',e=>{if(!full||e.pointerType!=='touch'||kb.mode)return;if(e.isPrimary)fingrar.clear(),nyp=null;fingrar.set(e.pointerId,[e.clientX,e.clientY]);
+ if(fingrar.size===1){fore=JSON.stringify(s);return}
+ e.stopImmediatePropagation();e.preventDefault();if(fingrar.size!==2)return;
+ cancelPress();closeMenu();
+ // ett reglage som hann flyttas av första fingret ställs tillbaka
+ if(drag&&drag.moved&&fore){const f=JSON.parse(fore);Object.assign(s.g,f.g);s.w.forEach((w,i)=>Object.assign(w,f.w[i]))}
+ drag=null;pdrag=null;draw();const t=tva();nyp={d:t.d,w:view.w,punkt:skarm(...t.m)}},true);
+let nypram=0;
+svg.addEventListener('pointermove',e=>{if(!fingrar.has(e.pointerId))return;fingrar.set(e.pointerId,[e.clientX,e.clientY]);if(!nyp)return;e.stopImmediatePropagation();if(fingrar.size<2||nypram)return;
+ nypram=requestAnimationFrame(()=>{nypram=0;if(!nyp||fingrar.size<2)return;const t=tva(),w=clamp(nyp.w*nyp.d/t.d,BMIN,Math.max(BMAX,nyp.w)),p=skarm(...t.m);
+  // punkten mellan fingrarna ligger kvar under dem
+  const k=w/view.w,x=nyp.punkt[0]-(p[0]-view.x)*k,y=nyp.punkt[1]-(p[1]-view.y)*k;bred=()=>w;draw();pan=[pan[0]+x-view.x,pan[1]+y-view.y];draw()})},true);
+['pointerup','pointercancel'].forEach(n=>svg.addEventListener(n,e=>{if(!fingrar.delete(e.pointerId))return;if(nyp){e.stopImmediatePropagation();if(!fingrar.size)nyp=null}},true));
+$('fullallt').onclick=()=>{bred=null;pan=[0,0];passaom=true;draw()};
+document.querySelectorAll('#skala button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;bred=n?()=>bredd()*MPX*n:null;pan=[0,0];passaom=true;draw()});
+$('zr').oninput=e=>{const w=BMAX*Math.pow(BMIN/BMAX,e.target.value/1000),k=w/view.w;bred=()=>w;draw()};
+// med vald skala går det att dra i kartan för att flytta utsnittet
+svg.addEventListener('pointerdown',e=>{if(!bred&&!dator||pdrag||drag||e.button>0||near(e.clientX,e.clientY))return;pdrag={id:e.pointerId,x:e.clientX,y:e.clientY,p:[...pan],k:view.w/bredd()};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!pdrag||e.pointerId!==pdrag.id)return;const dx=e.clientX-pdrag.x,dy=e.clientY-pdrag.y;if(!pdrag.moved&&Math.hypot(dx,dy)<8)return;pdrag.moved=true;pan=[pdrag.p[0]-dx*pdrag.k,pdrag.p[1]-dy*pdrag.k];later()});
+['pointerup','pointercancel'].forEach(n=>svg.addEventListener(n,e=>{if(pdrag&&e.pointerId===pdrag.id)pdrag=null}));
+const KEYOF={};
+const MEASURE={rikt:['Vrid alla områden','mils',10],amin:['Amin','m',10],amax:['Amax','m',10],front:['Bredd','m',5],skog:['Skog','m',10],f:['f','m',5]};
+let queued=0;function later(){if(!queued)queued=requestAnimationFrame(()=>{queued=0;draw()})}
+function sync(){document.querySelectorAll('#gen input').forEach(i=>i.value=s.g[i.dataset.k])}
+function limits(k){const g=s.g,top=Math.floor(Math.min(...s.w.map(w=>DB[w.n].a[w.am][0]))/10)*10;
+ if(k==='amin')return[0,Math.max(0,Math.ceil(g.amax/10)*10-10)];
+ if(k==='amax')return[Math.ceil((g.amin+1)/10)*10,isFinite(top)?top:5000];
+ if(k==='front')return[0,Math.max(300,g.front)];
+ if(k==='rikt')return[0,6390];
+ return[0,Math.max(1500,g.skog)]}
+function setValue(v){if(selected==='rikt'){turnTo(mod(v));sync();return}const[lo,hi]=limits(selected);s.g[selected]=clamp(step(v,MEASURE[selected][2]),lo,hi);sync()}
+const value=k=>s.g[k];
+// egna reglage för varje vapens skjutgränser
+// MGRS (WGS84): UTM enligt Krügers serier samt bokstavsrutorna, med undantaget zon 32V
+const UTM=(()=>{const a=6378137,f=1/298.257223563,n=f/(2-f),A=a/(1+n)*(1+n*n/4+n**4/64),k0=.9996,e=Math.sqrt(f*(2-f)),
+ al=[n/2-2*n*n/3+5*n**3/16,13*n*n/48-3*n**3/5,61*n**3/240],be=[n/2-2*n*n/3+37*n**3/96,n*n/48+n**3/15,17*n**3/480],de=[2*n-2*n*n/3-2*n**3,7*n*n/3-8*n**3/5,56*n**3/15],rad=Math.PI/180;
+ return{
+  fram(lat,lon,zon){const p=lat*rad,l=(lon-(zon*6-183))*rad,t=Math.sinh(Math.atanh(Math.sin(p))-e*Math.atanh(e*Math.sin(p))),x=Math.atan(t/Math.cos(l)),y=Math.atanh(Math.sin(l)/Math.sqrt(1+t*t));let E=y,N=x;
+   al.forEach((c,i)=>{const j=2*(i+1);E+=c*Math.cos(j*x)*Math.sinh(j*y);N+=c*Math.sin(j*x)*Math.cosh(j*y)});return[500000+k0*A*E,k0*A*N]},
+  bak(E,N,zon){const x=N/(k0*A),y=(E-500000)/(k0*A);let X=x,Y=y;be.forEach((c,i)=>{const j=2*(i+1);X-=c*Math.sin(j*x)*Math.cosh(j*y);Y-=c*Math.cos(j*x)*Math.sinh(j*y)});
+   const chi=Math.asin(Math.sin(X)/Math.cosh(Y));let p=chi;de.forEach((c,i)=>p+=c*Math.sin(2*(i+1)*chi));return[p/rad,zon*6-183+Math.atan2(Math.sinh(Y),Math.cos(X))/rad]}}})();
+const BAND='CDEFGHJKLMNPQRSTUVWX',RAD=['ABCDEFGH','JKLMNPQR','STUVWXYZ'],NRAD='ABCDEFGHJKLMNPQRSTUV';
+function mgrsZon(lat,lon){if(lat>=56&&lat<64&&lon>=3&&lon<12)return 32;return Math.floor((lon+180)/6)%60+1}
+// {zon,band,ruta,e,n} för en punkt
+function mgrsDelar(lat,lon){if(!(lat>=-80&&lat<84))return null;const zon=mgrsZon(lat,lon),[E,N0]=UTM.fram(lat,lon,zon),N=lat<0?N0+1e7:N0,E1=E+.01,N1=N+.01;
+ return{zon,band:BAND[Math.min(19,Math.floor((lat+80)/8))],ruta:RAD[(zon-1)%3][Math.floor(E1/1e5)-1]+NRAD[(Math.floor(N1/1e5)+(zon%2?0:5))%20],e:Math.floor(E1%1e5),n:Math.floor(N1%1e5)}}
+function mgrsText(lat,lon){const d=mgrsDelar(lat,lon);if(!d)return'';const s4=v=>String(Math.floor(v/10)).padStart(4,'0');return`${d.zon}${d.band}${d.ruta} ${s4(d.e)} ${s4(d.n)}`}
+// Tolkar "33VXF 1234 5678" (4–10 siffror). Bara siffror tar zon och ruta från nuvarande läge (nu). Ger [lat,lon] eller null
+function mgrsTolka(text,nu){const t=String(text).toUpperCase().replace(/\s+/g,' ').trim();let m=t.replace(/ /g,'').match(/^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z][A-HJ-NP-V])(\d*)$/),zon,band,ruta,siffror;
+ if(m){[,zon,band,ruta,siffror]=m;zon=+zon}
+ else{if(!nu||!/^[\d ]+$/.test(t))return null;const d=mgrsDelar(nu[0],nu[1]);if(!d)return null;({zon,band,ruta}=d);const del=t.split(' ');if(del.length===2&&del[0].length!==del[1].length)return null;siffror=del.join('')}
+ if(siffror.length<4||siffror.length>10||siffror.length%2||zon<1||zon>60)return null;
+ const h=siffror.length/2,sk=10**(5-h),e=+siffror.slice(0,h)*sk,n=+siffror.slice(h)*sk,kol=RAD[(zon-1)%3].indexOf(ruta[0]),rad=NRAD.indexOf(ruta[1]);if(kol<0||rad<0)return null;
+ const bi=BAND.indexOf(band),syd=bi<10,lat0=-80+bi*8,E=(kol+1)*1e5+e;let N=((rad-(zon%2?0:5)+20)%20)*1e5+n;
+ const min=Math.floor((UTM.fram(lat0,zon*6-183,zon)[1]+(syd?1e7:0))/1e5)*1e5;while(N<min)N+=2e6;
+ const[lat,lon]=UTM.bak(E,syd?N-1e7:N,zon);
+ // rutan måste finnas i den angivna zonen och bältet
+ if(!(lat>=lat0-.9&&lat<=lat0+(bi===19?12:8)+.9))return null;return[lat,lon]}
+// kopplingen till kartan: samma projektion (webb-Mercator kring utgångspunkten) som ritningen ligger i
+const JR=6378137,grad=Math.PI/180,mercY=lat=>JR*Math.log(Math.tan(Math.PI/4+lat*grad/2));
+const platsFor=(geo,sx,sy)=>{const c=Math.cos(geo.lat*grad);return[(2*Math.atan(Math.exp((mercY(geo.lat)-sy/c)/JR))-Math.PI/2)/grad,geo.lon+sx/(JR*c)/grad]};
+const lageFor=(geo,lat,lon)=>{const c=Math.cos(geo.lat*grad);return[(lon-geo.lon)*grad*JR*c,(mercY(geo.lat)-mercY(lat))*c]};
+// utgångspunkt så att (sx,sy) meter därifrån hamnar på given plats
+function forankra(lat,lon,sx,sy){let g={lat,lon};for(let i=0;i<6;i++){const[x,y]=lageFor(g,lat,lon),c=Math.cos(g.lat*grad);g={lat:(2*Math.atan(Math.exp((mercY(g.lat)+(sy-y)/c)/JR))-Math.PI/2)/grad,lon:g.lon-(sx-x)/(JR*c)/grad}}return g}
+const vapenPlats=w=>s.geo?platsFor(s.geo,...turn(w.x||0,w.y||0)):null;
+function mgrsSatt(w,text){if(w.last)return'Området är låst.';const p=mgrsTolka(text,vapenPlats(w));if(!p)return'Kunde inte tolka. Skriv t.ex. 33VXF 1234 5678.';
+ const[sx,sy]=turn(w.x||0,w.y||0);
+ if(!s.geo)s.geo=forankra(p[0],p[1],sx,sy);
+ else{const[x,y]=turn(...lageFor(s.geo,p[0],p[1]));
+  if(Math.abs(x)<=20000&&Math.abs(y)<=20000){w.x=x;w.y=y}
+  else if(s.w.every(o=>o===w||Math.hypot((o.x||0)-(w.x||0),(o.y||0)-(w.y||0))<1))s.geo=forankra(p[0],p[1],sx,sy);
+  else return'Mer än 20 km från övriga moment. Kontrollera koordinaten.'}
+ passaom=true;pan=[0,0];return''}
+function mgrsFalt(card,w,n){const l=el('label',{textContent:'Eldställning (MGRS)',className:'nm'}),i=el('input',{type:'text'}),fel=el('small',{className:'mgrsfel'});
+ i.dataset.mgrs=n;i.placeholder='t.ex. 33VXF 1234 5678';i.autocomplete='off';i.spellcheck=false;i.setAttribute('autocapitalize','characters');i.setAttribute('enterkeyhint','done');fel.setAttribute('role','alert');
+ const satt=()=>{if(!i.dataset.andrad)return;cqi=w;tom=false;const f=mgrsSatt(w,i.value);fel.textContent=f;if(!f)delete i.dataset.andrad;draw();if(!f){const p=vapenPlats(w);i.value=mgrsText(...p);if(typeof ov!=='undefined'&&ov&&!$('oversikt').hidden)stangov()}};
+ i.oninput=()=>{i.dataset.andrad='1';fel.textContent=''};i.onchange=satt;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();satt()}else if(e.key==='Escape'){delete i.dataset.andrad;fel.textContent='';i.blur();draw()}};
+ l.append(i,fel);card.append(l)}
+function mgrsVisa(card,w){const i=card.querySelector('[data-mgrs]');if(!i||i.dataset.andrad||i===document.activeElement&&!drag)return;const p=vapenPlats(w);i.value=p?mgrsText(...p):''}
+const konv=(lat,lon)=>Math.atan(Math.tan((lon-(mgrsZon(lat,lon)*6-183))*Math.PI/180)*Math.sin(lat*Math.PI/180));
+// vridning av vapnets figur så att inskrivna mils räknas från vald norr
+function nordvink(w){const p=vapenPlats(w);if(!p)return 0;const g=konv(...p);return s.nord==='geo'?0:g}
+function nordvisa(){const e=$('nord');e.value=s.nord==='geo'?'geo':'karta';const p=cqi&&vapenPlats(cqi);
+ $('nordinfo').textContent=p?`Kartnorr och geografisk norr skiljer ${Math.round(Math.abs(konv(...p))*3200/Math.PI)} mils här.`:'Skriv in MGRS för ett vapen så visas skillnaden här.'}
+// uträkningen i klartext: samma samband som i calcSida
+const utrOppen=new WeakSet(),tal=v=>String(Math.round(v*100)/100).replace('.',',');
+function utrakning(o){const w=o.w,d=DB[w.n],[D,fix,k=0,x]=d.a[w.am],i=w.mark-1,skog=w.typ!=='open',rad=[];
+ const r=(grupp,namn,formel,varde,not)=>rad.push({grupp,namn,formel,varde,not});
+ r('Indata','Dmax','ur ammunitionsvärdena',`${fmt(D)} m`);
+ r('Indata','Riskfall',`${['I','II','III'][i]} · ${TERR.find(t=>t[0]===w.typ)[1].toLowerCase()}`,'');
+ r('Indata','Amin / Amax','',`${fmt(w.amin)} / ${fmt(w.amax)} m`);
+ r('Sida','Skjutsektor',`Skgr vä ${mils(w.gv)} till hö ${mils(w.gh)}`,`${fmt(span(w))} mils`);
+ r('Sida','V',`${w.mv===1?'rörligt mål':'stillastående mål'}${w.mv===2?' + 100 för skytt under förflyttning':''}`,`${o.V} mils`);
+ r('Sida','Vinkel från mittlinjen',`${tal(span(w)/2)} + ${o.V}`,`${tal(span(w)/2+o.V)} mils`);
+ const c=(g,up,sida)=>{const namn=sida?`c ${sida}`:'c';
+  if(skog&&up&&!d.pv)r('Sida',namn,'fast värde: uppfångande skog',`${fmt(g.c)} m`);else r('Sida',namn,`${tal([.2,.15,.08][i])} · (${fmt(D).replace(/\\s/g,' ')} − ${fmt(w.amin)})`,`${fmt(g.c)} m`);
+  r('Sida',sida?`Q ${sida}`:'Q',g.qslut!==null?'skärs av vid Ch före c, c blir ingen gräns':'vinkeln ut till c',`${fmt(g.Q/R(1))} mils`)};
+ if(o.vs.c===o.c&&o.vs.Q===o.Q&&(o.vs.qslut===null)===(o.qslut===null))c(o,w.upH,'');else{c(o.vs,w.upV,'vänster');c(o,w.upH,'höger')}
+ r('Längd','l',`${tal([.8,.6,.4][i])} · ${fmt(D)} − ${tal([.7,.5,.3][i])} · ${fmt(w.amax)}`,`${fmt(o.l)} m`,o.l===0?'blir aldrig mindre än 0':'');
+ r('Längd','h',`Amax + l = ${fmt(w.amax)} + ${fmt(o.l)}`,`${fmt(o.h)} m`);
+ r('Längd','Ch','h reduceras från skärningen med V','1000 mils');
+ const qs=skog?1000:(d.pv?400:[200,400,400][i]),sf=d.pv?.1:(qs<=200?.05:qs<=400?.1:.25),medk=x||/sprj/.test(w.am);
+ r('Höjd','Ys',`${tal(sf)} · (${tal([.8,.6,.4][i])} · ${fmt(D)} − ${tal([.7,.5,.3][i])} · ${fmt(w.amin)})${medk&&k?` + k ${fmt(k)}`:''}`,`${fmt(o.Y)} m`);
+ r('Övrigt','f',x&&w.f<50?'minst 50 m för denna ammunition':'bedömt värde',`${fmt(o.f)} m`);
+ if(o.sharp){r('Övrigt','Splitteravstånd k','ur ammunitionsvärdena',`${fmt(o.k)} m`);r('Övrigt','Kortaste skjutavstånd','f + k',`${fmt(o.f+o.k)} m`)}
+ if(d.pv)r('Övrigt','Bakåt (u)',`vinkel ${d.pv} mils`,'70 m');
+ const sp=(o.splint||[]).map(p=>p[0]),h=Math.max(o.wide,...sp),v=Math.max(o.vs.wide,...sp);
+ r('Bredd','Riskbredd',`vänster ${fmt(v)} + höger ${fmt(h)} (mätt i figuren)`,`${fmt(h+v)} m`);
+ return rad}
+function utrDel(o){const det=el('details',{className:'utd',open:utrOppen.has(o.w)});det.append(el('summary',{textContent:'Visa uträkningen'}));
+ det.ontoggle=()=>det.open?utrOppen.add(o.w):utrOppen.delete(o.w);let grupp='';
+ for(const x of utrakning(o)){if(x.grupp!==grupp){grupp=x.grupp;det.append(el('h4',{textContent:grupp}))}
+  const rad=el('div',{className:'ur'});rad.append(el('span',{textContent:x.namn}),el('b',{textContent:x.varde}));
+  if(x.formel||x.not)rad.append(el('small',{textContent:[x.formel,x.not].filter(Boolean).join(' · ')}));det.append(rad)}
+ return det}
+const ROWS=[['mid','Huvudskjutriktning'],['gv','Skgr vä'],['gh','Skgr hö'],['amin','Amin'],['amax','Amax'],['front','Bredd'],['f','f'],['skog','Skog']];
+function range(w,k){if(k==='front')return[0,Math.max(300,w.front||0)];if(k==='f')return[0,Math.max(200,w.f||0)];if(k==='mid')return[0,6390];if(k==='gh')return[0,2000];if(k==='gv')return[-2000,0];
+ const top=Math.floor(DB[w.n].a[w.am][0]/10)*10;
+ if(k==='amin')return[0,Math.max(0,Math.ceil((w.amax||0)/10)*10-10)];
+ if(k==='amax')return[Math.ceil(((w.amin||0)+1)/10)*10,top];
+ return[0,Math.max(1500,w.skog||0)]}
+const val=(w,k)=>k==='mid'?Math.round(mid(w)):k==='gh'?span(w):k==='gv'?-span(w):w[k];
+const STEP=k=>k==='gv'||k==='gh'?1:k==='front'||k==='f'?5:10;
+function setDist(w,k,v){if(w.last)return;const[lo,hi]=range(w,k);w[k]=clamp(step(v,STEP(k)),lo,hi)}
+function setRow(w,k,v){if(k==='mid')turnOne(w,mod(v));else if(k==='gv')setSpan(w,k,-v);else if(k==='gh')setSpan(w,k,v);else setDist(w,k,v)}
+function buildLimits(){const box=$('grans');box.textContent='';
+ s.w.forEach((w,n)=>{const card=el('div',{className:'gr'});card.style.borderColor=`var(${farg(w)})`;
+  const head=el('button',{type:'button',className:'gh'});head.onclick=()=>{if(cqi===w&&!tom)tom=true;else{cqi=w;tom=false}draw()};card.append(head);
+  const gb=el('div',{className:'gb'}),d=DB[w.n];card.append(gb);
+  const g1=el('div',{className:'g'});gb.append(g1);
+  sel(g1,w,'n','Vapen',Object.keys(DB).map(k=>[k,k]),()=>{cqi=w;w.am=Object.keys(DB[w.n].a)[0];w.up=0;build()});
+  sel(g1,w,'am','Ammunition',Object.keys(d.a).map(k=>[k,k]),()=>{cqi=w});
+  {const l=el('label',{textContent:'Namn på moment/vapen',className:'nm'}),i=nameInput(w);i.dataset.namn=n;l.append(i);gb.append(l)}
+  mgrsFalt(gb,w,n);
+  ROWS.forEach(([k,t])=>{const row=el('div',{className:'gl'}),lab=el('label'),r=el('input',{type:'range'}),v=el('input',{type:'text',inputMode:'numeric',className:'gv',enterKeyHint:'done',autocomplete:'off'});row.dataset.k=k;
+   const enhet=['amin','amax','front','f','skog'].includes(k)?' (m)':'';
+   lab.append(el('small',{textContent:t+enhet}),v);r.setAttribute('aria-label',`Vapen ${n+1}, ${t}`);
+   v.oninput=()=>{const x=v.value.replace(/\s/g,'').replace(',','.'),tal=x===''?NaN:+x;cqi=w;
+    if(k==='mid'){if(isFinite(tal))turnOne(w,mod(tal))}else if(k==='gv'||k==='gh'){if(isFinite(tal))w[k]=mod(Math.round(tal))}else w[k]=tal>=0?tal:NaN;draw()};
+   v.onfocus=()=>v.select();v.onchange=()=>{v.blur();draw()};v.onkeydown=e=>{if(e.key==='Enter')v.blur()};
+   const btn=(sign,txt,name)=>{const b=el('button',{type:'button',textContent:txt});b.setAttribute('aria-label',`${name} ${t}, vapen ${n+1}`);b.onclick=()=>{cqi=w;setRow(w,k,(val(w,k)||0)+STEP(k)*sign);draw()};return b};
+   r.oninput=()=>{if(!drag)drag={k:'slider',view};cqi=w;setRow(w,k,+r.value);later()};
+   const done=()=>{if(drag&&drag.k==='slider'){drag=null;draw()}};['change','pointerup','pointercancel'].forEach(e=>r.addEventListener(e,done));
+   row.append(lab,btn(-1,'−','Minska'),r,btn(1,'+','Öka'));gb.append(row)});
+  const g2=el('div',{className:'g'});gb.append(g2);
+  terrain(g2,w);
+  sel(g2,w,'mv','Mål och skytt',[[0,'Stillastående mål'],[1,'Rörligt mål'],[2,'Skytt under förflyttning']],()=>{cqi=w});g2.lastChild.style.gridColumn='1/-1';
+  if(!d.pv)[['upV','Uppfångande skog vänster'],['upH','Uppfångande skog höger']].forEach(([k,t])=>sel(g2,w,k,t,[[0,'Nej'],[1,'Ja']],()=>{cqi=w}));
+  const fl=el('div',{className:'farger'});fl.setAttribute('role','group');fl.setAttribute('aria-label','Färg på riskområdet');
+  COL.forEach((c,i)=>{const b=el('button',{type:'button'});b.dataset.fri=i;b.style.background=`var(${c})`;b.setAttribute('aria-label',FARGNAMN[i]);b.title=FARGNAMN[i];b.onclick=()=>{w.farg=i;cqi=w;draw()};fl.append(b)});
+  gb.append(el('label',{textContent:'Färg'}),fl);
+  const knappar=el('div',{className:'acts'}),las=el('button',{type:'button'}),bort=el('button',{type:'button',textContent:'Ta bort',className:'del'});
+  las.dataset.las=1;las.onclick=()=>{w.last=!w.last;cqi=w;draw()};bort.onclick=()=>removeWeapon(w);knappar.append(las,bort);gb.append(knappar);
+  box.append(card)})}
+function limitControls(){const box=$('grans');if(box.children.length!==s.w.length)buildLimits();
+ s.w.forEach((w,n)=>{const card=box.children[n],on=w===cqi&&!tom;card.classList.toggle('on',on);
+  card.firstChild.textContent=`${on?'▾':'▸'} ${w.last?'🔒 ':''}${nm(w)} · ${w.n} · ${isFinite(w.amin)?fmt(w.amin):'?'}–${isFinite(w.amax)?fmt(w.amax):'?'} m · ${mils(mid(w))}`;card.firstChild.setAttribute('aria-expanded',on);
+  mgrsVisa(card,w);
+  card.style.borderColor=`var(${farg(w)})`;card.querySelectorAll('[data-fri]').forEach(b=>b.setAttribute('aria-pressed',COL[b.dataset.fri]===farg(w)));
+  const las=card.querySelector('[data-las]');las.textContent=w.last?'🔒 Lås upp':'Lås';las.setAttribute('aria-pressed',!!w.last);
+  card.querySelectorAll('.gl').forEach(row=>{const k=row.dataset.k,r=row.querySelector('input[type=range]'),v=row.querySelector('.gv'),[lo,hi]=range(w,k);
+   if(k==='skog')row.style.display=w.typ==='mot'?'':'none';
+   r.min=lo;r.max=hi;r.step=STEP(k);r.value=val(w,k);
+   if(v!==document.activeElement)v.value=k==='mid'?mils(mid(w)):k==='gv'||k==='gh'?mils(w[k]):isFinite(w[k])?String(Math.round(w[k])):''})})}
+function lasning(){s.w.forEach((w,n)=>{for(const c of[$('grans').children[n]])if(c)c.querySelectorAll('input,select,button').forEach(e=>{if(!e.classList.contains('gh')&&e.dataset.namn===undefined&&!e.dataset.las&&!e.dataset.fri)e.disabled=!!w.last})});
+ const l=!!(cqi&&cqi.last);document.querySelectorAll('#gen input,#chips button,#range,#minus,#plus').forEach(e=>e.disabled=l)}
+function controls(){limitControls();const g=s.g,box=$('chips');
+ if(!MEASURE[selected])selected='amax';
+ const keys=Object.keys(MEASURE).filter(k=>k==='rikt');
+ if(box.children.length!==keys.length){box.textContent='';keys.forEach(k=>{const b=el('button',{type:'button'});b.dataset.k=k;b.append(el('span'),el('b'));b.onclick=()=>{selected=k;draw()};box.append(b)})}
+ [...box.children].forEach(b=>{const k=b.dataset.k,m=MEASURE[k];b.setAttribute('aria-pressed',k===selected);b.firstChild.textContent=m[0];b.lastChild.textContent=`${BEARING[k]?mils(g[k]):fmt(g[k])} ${m[1]}`});
+ const r=$('range'),[lo,hi]=limits(selected);r.min=lo;r.max=hi;r.step=MEASURE[selected][2];r.value=value(selected);r.setAttribute('aria-label',MEASURE[selected][0]);lasning()}
+// Streckade linjer för valt vapen: skjutsektor + V, Q-linjen och c-linjen
+function cqLines(list,add,px,ren){const sel=$('cqsel'),names=[...list.map(o=>`${nm(o.w)} – ${o.w.n}`),'Inget valt (bara yttergränser)'];
+ if(!list.some(o=>o.w===cqi))cqi=list.reduce((a,b)=>b.h>a.h?b:a).w;
+ if([...sel.options].map(o=>o.text).join('|')!==names.join('|')){sel.textContent='';names.forEach((n,i)=>sel.add(new Option(n,i)))}
+ const idx=list.findIndex(o=>o.w===cqi);sel.value=tom?list.length:idx;sel.onchange=()=>{const o=list[+sel.value];if(o){cqi=o.w;tom=false}else tom=true;draw()};
+ if(ren)return;
+ const o=list[idx],u=[Math.sin(o.a),Math.cos(o.a)],n=[Math.cos(o.a),-Math.sin(o.a)];
+ const at=(p,v,t)=>[p[0]+v[0]*t,p[1]+v[1]*t],S=[o.W,0];
+ const label=(p,text,anchor)=>add('text',{x:p[0],y:-p[1],'text-anchor':anchor,style:`fill:var(--ink);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:600;font-size:${13*px}px`}).textContent=text;
+ const olika=o.vs.c!==o.c;
+ for(const m of[1,-1]){const g=m===1?o:o.vs;
+  const seg=(p,q,dash,width,col)=>add('line',{x1:p[0]*m,y1:-p[1],x2:q[0]*m,y2:-q[1],style:`stroke:var(${col});stroke-width:${width*px};stroke-dasharray:${dash.map(d=>d*px).join(' ')}`});
+  const qa=o.a+g.Q,q=[Math.sin(qa),Math.cos(qa)],len=g.c/Math.sin(g.Q);
+  // referens: sektorgräns inklusive V
+  seg(S,at(S,u,o.h),[2,4],1.5,'--dim');
+  // Q-linjen: från utgångspunkten, förlängd förbi brytpunkten
+  seg(g.base,at(g.base,q,g.qslut??len*1.25),[5,4],2,'--red');
+  // måttlinje för c, vinkelrät mot referensen
+  const M=at(S,u,o.h*.62),N=at(M,n,g.c);if(g.qslut===null){seg(M,N,[3,3],1.5,'--ink');
+   if(m===1||olika)label([m*(M[0]+N[0])/2,(M[1]+N[1])/2+7*px],`c ${fmt(g.c)} m`,'middle')}
+  if(m===1){const L=at(g.base,q,len*.55);label([L[0]+8*px,L[1]-8*px],`Q ${fmt(g.Q/R(1))} mils`,'start')}}}
+$('minus').onclick=()=>{setValue(value(selected)-MEASURE[selected][2]);draw()};
+$('plus').onclick=()=>{setValue(value(selected)+MEASURE[selected][2]);draw()};
+// kartans skala hålls still medan man drar i reglaget
+$('range').oninput=e=>{if(!drag)drag={k:'slider',view};setValue(+e.target.value);later()};
+const release=()=>{if(drag&&drag.k==='slider'){drag=null;draw()}};
+['change','pointerup','pointercancel'].forEach(n=>$('range').addEventListener(n,release));
+function fmt(v){return Math.round(v).toLocaleString('sv-SE')}
+// på breda skärmar flyttas delarna in i meny, vänsterspalt och kartspalt; på mobil ligger de kvar
+let flyttade=[];
+function ordna(){const M=document.querySelector('main'),pa=matchMedia('(min-width:1000px)').matches;if(pa===dator)return false;dator=pa;document.body.classList.toggle('dator',pa);
+ if(!pa){for(const[e,m]of flyttade.reverse())m.replaceWith(e);flyttade=[];return true}
+ const h1=M.querySelector(':scope>h1'),ingress=h1.nextElementSibling,vapen=$('weap').previousElementSibling,karth=$('zoom').previousElementSibling,tips=$('kartrad').nextElementSibling,not=$('warn').nextElementSibling;
+ const flytta=(till,lista)=>lista.forEach(e=>{const m=document.createComment('');e.before(m);flyttade.push([e,m]);$(till).append(e)});
+ flytta('topp',[h1,$('zoom'),$('cq'),$('skala'),$('osmrad'),$('visbar'),$('kartbild'),$('nordrad'),$('osmtext')]);
+ flytta('vanster',[vapen,$('grans'),$('add'),$('live'),document.querySelector('.scroll'),$('warn'),$('weap'),$('bildut'),tips,ingress,not]);
+ flytta('hoger',[$('kartrad')]);karth.hidden=true;return true}
+{const M=document.querySelector('main');for(const i of['topp','vanster','hoger'])M.prepend(el('div',{id:i}));M.prepend($('hoger'));M.prepend($('vanster'));M.prepend($('topp'))}
+// kartverktyg: MGRS-nål och mätlinjal. Punkterna sparas som lat/lon och ligger kvar på marken
+function lagerbyt(){const flyg=s.lager==='flyg',url=flyg?FLYG:ruta,max=flyg?18:19;
+ if(karta){grundlager.remove();grundlager=L.tileLayer(url,{maxNativeZoom:max,maxZoom:23}).addTo(karta)}
+ if(ov){if(ovlager)ovlager.remove();ovlager=L.tileLayer(url,{maxNativeZoom:max,maxZoom:19,attribution:flyg?FLYGKALLA:OSMKALLA}).addTo(ov)}
+ if(flyg)$('osmkalla').textContent=FLYGKALLA;else $('osmkalla').innerHTML=OSMKALLA;
+ $('vlager').setAttribute('aria-pressed',flyg)}
+let verktyg=null,vdrag=null;
+const punkter=()=>{s.punkter=s.punkter||{};s.punkter.nal=s.punkter.nal||[];s.punkter.mat=s.punkter.mat||[];return s.punkter};
+const svglage=p=>lageFor(s.geo,p[0],p[1]);
+// avstånd och riktning från a till b, räknat i rutnätet och vid behov vridet till geografisk norr
+function matvarde(a,b){const z=mgrsZon(a[0],a[1]),[e1,n1]=UTM.fram(a[0],a[1],z),[e2,n2]=UTM.fram(b[0],b[1],z),r=Math.atan2(e2-e1,n2-n1)+(s.nord==='geo'?konv(a[0],a[1]):0);
+ return{m:Math.hypot(e2-e1,n2-n1),mils:mod(Math.round(r*3200/Math.PI)),grader:(Math.round(r*180/Math.PI)%360+360)%360}}
+function ritaVerktyg(map,make,px){const p=punkter(),egen=!!kb.bild;
+ $('vrensa').hidden=!(p.nal.length||p.mat.length);$('vnal').hidden=egen;
+ const text=(x,y,t,vikt=600)=>{make('text',{x,y,'text-anchor':'middle',style:`fill:#1d2419;stroke:#fff;stroke-width:${4*px};paint-order:stroke;font-weight:${vikt};font-size:${13*px}px`},map).textContent=t};
+ const nal=([x,y],namn)=>{make('path',{d:`M${x} ${y}c${-3*px} ${-8*px} ${-10*px} ${-12*px} ${-10*px} ${-20*px}a${10*px} ${10*px} 0 1 1 ${20*px} 0c0 ${8*px} ${-7*px} ${12*px} ${-10*px} ${20*px}z`,style:`fill:#e0007a;stroke:#fff;stroke-width:${2*px}`},map);text(x,y-16*px,namn,700)};
+ const mat=p.mat.map(svglage);
+ if(mat.length===2){const[a,b]=mat,v=matvarde(...p.mat),d=`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+  make('path',{d,style:`stroke:#fff;stroke-width:${5*px};fill:none`},map);make('path',{d,style:`stroke:#e0007a;stroke-width:${2.5*px};fill:none`},map)}
+ mat.forEach((q,i)=>{nal(q,'AB'[i]);if(!egen)text(q[0],q[1]+16*px,mgrsText(...p.mat[i]))});
+ if(mat.length===2){const[a,b]=mat,v=matvarde(...p.mat),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+  text(x,y-4*px,`${fmt(v.m)} m`,700);text(x,y+13*px,`A→B ${mils(v.mils)} mils (${v.grader}°) ${s.nord==='geo'?'geogr.':'kartnorr'}`)}
+ if(!egen)p.nal.map(svglage).forEach((q,i)=>{nal(q,'');text(q[0],q[1]+16*px,mgrsText(...p.nal[i]),700)})}
+function valjverktyg(v){verktyg=verktyg===v?null:v;vdrag=null;
+ $('vnal').setAttribute('aria-pressed',verktyg==='nal');$('vmat').setAttribute('aria-pressed',verktyg==='mat');
+ if(verktyg){if(allaon)allalage(false);if(kb.mode){kb.mode=null;kbui()}}
+ osmsag(verktyg==='nal'?'Tryck i kartan för att sätta nålen och se MGRS. Dra i nålen för att flytta den.':verktyg==='mat'?'Tryck på punkt A och sedan punkt B. Dra i en nål för att flytta den.':'');draw()}
+$('vnal').onclick=()=>valjverktyg('nal');$('vmat').onclick=()=>valjverktyg('mat');
+$('vrensa').onclick=()=>{s.punkter={nal:[],mat:[]};draw()};
+$('vlager').onclick=()=>{s.lager=s.lager==='flyg'?'karta':'flyg';lagerbyt();draw()};
+for(const id of['allaflytt','kbflytt','kbskala'])$(id).addEventListener('click',()=>{if(verktyg){verktyg=null;$('vnal').setAttribute('aria-pressed',false);$('vmat').setAttribute('aria-pressed',false)}});
+// lyssnar på kartraden, så att verktyget går före ritningens egna handtag
+{const rad=$('kartrad'),min=e=>verktyg&&e.target===$('map');
+ rad.addEventListener('pointerdown',e=>{if(!min(e)||e.button>0)return;
+  // ett andra finger i helskärm blir ett vanligt nyp: släpp verktyget och låt kartan ta över
+  if(!e.isPrimary){vdrag=null;if(!full)e.stopPropagation();return}
+  e.stopPropagation();e.preventDefault();closeMenu();if(full&&e.pointerType==='touch'){fingrar.clear();nyp=null;fingrar.set(e.pointerId,[e.clientX,e.clientY]);fore=JSON.stringify(s)}
+  const q=kbp(e),r=26*view.w/bredd(),lista=punkter()[verktyg],i=lista.findIndex(p=>{const[x,y]=svglage(p);return Math.hypot(x-q[0],y-12*view.w/bredd()-q[1])<r});
+  vdrag={id:e.pointerId,x:e.clientX,y:e.clientY,i,pan:[...pan],k:view.w/bredd(),flyttad:false};$('map').setPointerCapture(e.pointerId)},true);
+ rad.addEventListener('pointermove',e=>{const d=vdrag;if(!d||e.pointerId!==d.id)return;e.stopPropagation();const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.flyttad&&Math.hypot(dx,dy)<8)return;d.flyttad=true;
+  if(d.i>=0)punkter()[verktyg][d.i]=platsFor(s.geo,...kbp(e));else pan=[d.pan[0]-dx*d.k,d.pan[1]-dy*d.k];later()},true);
+ rad.addEventListener('pointerup',e=>{const d=vdrag;if(!d||e.pointerId!==d.id)return;e.stopPropagation();vdrag=null;fingrar.delete(e.pointerId);
+  if(!d.flyttad&&d.i<0){const p=punkter(),ny=platsFor(s.geo,...kbp(e));if(verktyg==='nal')p.nal=[ny];else p.mat=p.mat.length===1?[p.mat[0],ny]:[ny]}draw()},true);
+ rad.addEventListener('pointercancel',e=>{if(vdrag&&e.pointerId===vdrag.id)vdrag=null},true);
+ rad.addEventListener('touchstart',e=>{if(min(e))e.preventDefault()},{passive:false,capture:true});
+ rad.addEventListener('contextmenu',e=>{if(min(e)){e.preventDefault();e.stopPropagation()}},true)}
+build();ordna();draw();kbui();lagerbyt();
+// Sverigekartan: vanlig kartnavigering tills man väljer var övningen ska ligga
+const SVERIGE=[[55.2,10.9],[69.1,24.2]];
+var ov=null;let sokcache={},senastsok=0;
+const varldsmitt=()=>{if(!s.w.length)return[0,0];const q=s.w.map(w=>turn(w.x||0,w.y||0));return[q.reduce((a,p)=>a+p[0],0)/q.length,q.reduce((a,p)=>a+p[1],0)/q.length]};
+function oppnaov(){if(!window.L)return false;if(!$('oversikt').hidden)return true;$('oversikt').hidden=false;
+ if(!ov){ov=L.map('oversiktkarta',{zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90});lagerbyt();ov.fitBounds(SVERIGE)}
+ ov.invalidateSize();return true}
+const stangov=()=>{$('oversikt').hidden=true;$('osmsvar').hidden=true;draw()};
+$('sverige').onclick=()=>{if(oppnaov())ov.fitBounds(SVERIGE)};
+$('ovstang').onclick=stangov;
+$('placera').onclick=()=>{const c=ov.getCenter().wrap(),[x,y]=varldsmitt();s.geo={lat:c.lat+y/M_PER_GRAD,lon:c.lng-x/(M_PER_GRAD*Math.cos(c.lat*Math.PI/180))};pan=[0,0];passaom=true;stangov()};
+const svarsrad=t=>{$('osmsvar').textContent='';$('osmsvar').append(el('p',{textContent:t}));$('osmsvar').hidden=false};
+async function sok(){const t=$('osmpos').value.trim();if(!t)return;
+ if(/^-?\d+([.,]\d+)?\s*[,; ]\s*-?\d+([.,]\d+)?$/.test(t)){$('oversikt').hidden=true;$('osmsvar').hidden=true;osmga();return}
+ if(!oppnaov())return;svarsrad('Söker …');
+ try{let r=sokcache[t];if(!r){const vanta=senastsok+1100-Date.now();senastsok=Date.now()+Math.max(0,vanta);if(vanta>0)await new Promise(ok=>setTimeout(ok,vanta));
+   const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=se&accept-language=sv&q='+encodeURIComponent(t));if(!res.ok)throw 0;r=sokcache[t]=await res.json()}
+  if(t!==$('osmpos').value.trim())return;
+  if(!r.length){svarsrad('Hittade inget. Prova ett annat namn.');return}
+  const ga=o=>{const b=o.boundingbox.map(Number);ov.fitBounds([[b[0],b[2]],[b[1],b[3]]],{maxZoom:15});$('osmsvar').hidden=true};
+  if(r.length===1){ga(r[0]);return}
+  $('osmsvar').textContent='';r.forEach(o=>$('osmsvar').append(el('button',{type:'button',textContent:o.display_name,onclick:()=>ga(o)})));$('osmsvar').hidden=false}
+ catch(e){svarsrad('Sökningen gick inte att nå just nu.')}}
+$('osmga').onclick=sok;$('osmpos').onkeydown=e=>{if(e.key==='Enter')sok()};
+new ResizeObserver(()=>{if(ov&&!$('oversikt').hidden)ov.invalidateSize()}).observe($('oversikt'));
+oppnaov();
+// skalknapparna gäller även Sverigekartan, runt siktet
+document.querySelectorAll('#skala button').forEach(b=>{const forr=b.onclick;b.onclick=e=>{forr(e);const n=+b.dataset.n;if(!ov||$('oversikt').hidden)return;
+ if(n){const c=ov.getCenter();ov.setView(c,zoomniva(c.lat,n*MPX))}else stangov()}});
+matchMedia('(min-width:1000px)').addEventListener('change',()=>{const k=$('zoom').previousElementSibling;if(ordna()){if(!dator)document.querySelectorAll('main>h2[hidden]').forEach(h=>h.hidden=false);draw()}});
+new ResizeObserver(()=>{if(dator&&!drag&&!exporterar)later()}).observe($('hoger'));
+</script></body></html>
