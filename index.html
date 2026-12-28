@@ -153,7 +153,7 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 </div>
 <div class="kb" id="visbar"><button type="button" id="visbtn">Visningsläge</button><button type="button" id="fullbtn">Helskärm</button><button type="button" id="ihopbtn" aria-pressed="false" hidden>Slå ihop områden</button><button type="button" id="pngbtn" hidden>Spara som PNG</button><button type="button" id="pdfbtn" hidden>Spara som PDF</button><select id="ramval" aria-label="Utskriftsram" hidden><option value="">Ingen A4-ram</option><option value="st">A4 stående 1:20 000</option><option value="li">A4 liggande 1:20 000</option></select><p id="ramtips" hidden></p><button type="button" id="ovnbtn">Övningar</button></div>
 <div id="bildut" hidden><p>Håll in på bilden för att spara eller dela den.</p><img id="bildimg" alt="Exporterad bild av riskområdet"></div>
-<div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="sikte" aria-hidden="true">+</div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p>Zooma in tills siktet står på skjutplatsen.</p><button type="button" id="placera">Lägg övningen här</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
+<div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="sikte" aria-hidden="true">+</div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p>Zooma in tills siktet står på skjutplatsen.</p><button type="button" id="placera">Lägg övningen här</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vrut" class="vk" aria-pressed="false" aria-label="MGRS-rutnät" title="MGRS-rutnät"><i>▦</i> <span>Rutnät</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
 <p style="font-size:13px;margin:6px 0">Håll in på ett vapens punkt i kartan för att byta namn, kopiera, låsa eller radera. Håll in på en tom yta för att klistra in. Med vald skala kan du dra i kartan för att flytta utsnittet; skalan på skärmen är ungefärlig.</p>
 <button id="undo" type="button" hidden>Ångra radering</button>
 <dialog id="ovn" aria-labelledby="ovnrubrik"><h2 id="ovnrubrik">Övningar</h2>
@@ -341,6 +341,33 @@ function ritaRam(map,make,px){const tips=$('ramtips');tips.hidden=!(visa&&s.ram&
  make('text',{x:q.x+6*px,y:q.y+q.h-7*px,style:`fill:#1d2419;stroke:#fff;stroke-width:${4*px};paint-order:stroke;font-weight:700;font-size:${13*px}px`},map).textContent='A4 1:20 000';
  tips.textContent=ute?'Delar av riskområdet hamnar utanför ramen. Flytta ramen eller byt mellan stående och liggande.':'Dra i ramen för att välja område. Skriv ut PDF:en i ”Verklig storlek” (100 %).';
  tips.classList.toggle('utanfor',ute)}
+// MGRS-rutnät: linjerna räknas i UTM för varje zon i utsnittet och klipps vid zongränsen
+function rutnat(map,make,px,yt){if(!s.rutnat||!s.geo||kb.bild)return;
+ const steg=[100,1000,1e4,1e5].find(v=>v/px>=26);if(!steg)return;
+ const P=(x,y)=>platsFor(s.geo,x,y),n=14,zoner=new Map(),rutor=new Map(),
+  g=make('g',{class:'rutnat','pointer-events':'none'},map),streck=(d,b,mork,extra='')=>{make('path',{d,style:`fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:${(b+2)*px}`},g);make('path',{d,style:`fill:none;stroke:${mork};stroke-opacity:.8;stroke-width:${b*px};${extra}`},g)},
+  text=(x,y,t,ank,st)=>{make('text',{x,y,'text-anchor':ank,style:`fill:#173f66;stroke:#fff;stroke-width:${3.5*px};paint-order:stroke;font-weight:700;font-size:${st*px}px`},g).textContent=t};
+ for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const x=view.x+view.w*i/n,y=view.y+view.h*j/n,[lat,lon]=P(x,y),d=mgrsDelar(lat,lon);if(!d)continue;
+  const[E,N]=UTM.fram(lat,lon,d.zon),z=zoner.get(d.zon)||[E,E,N,N];zoner.set(d.zon,[Math.min(z[0],E),Math.max(z[1],E),Math.min(z[2],N),Math.max(z[3],N)]);
+  const id=`${d.zon}${d.band}${d.ruta}`,q=rutor.get(id),v=(x-view.x)+(y-view.y);if(!q||v<q.v)rutor.set(id,{v,x,y})}
+ const flera=zoner.size>1,m=Math.max(view.w,view.h)/n*1.1+steg*.01,xl=view.x+5*px,yl=view.y+view.h-yt*px,etikett=[];
+ for(const[zon,[e0,e1,n0,n1]]of zoner){const L=(E,N)=>{const p=UTM.bak(E,N,zon);return[...lageFor(s.geo,...p),!flera||mgrsZon(...p)===zon]};
+  // en linje: fast E eller fast N, från a till b
+  const dra=(fast,v,a,b)=>{const pt=t=>fast?L(v,t):L(t,v),k=8;let d='',f=pt(a),tf=a,inne=f[2],bitar=[];if(inne)d+=`M${f[0]} ${f[1]}`;
+   for(let i=1;i<=k;i++){const t=a+(b-a)*i/k,q=pt(t);let sista=f;
+    if(q[2]!==inne){let lo=tf,hi=t;for(let j=0;j<24;j++){const mi=(lo+hi)/2;if(pt(mi)[2]===inne)lo=mi;else hi=mi}const r=pt((lo+hi)/2);
+     if(inne){d+=`L${r[0]} ${r[1]}`;bitar.push([f,r])}else{d+=`M${r[0]} ${r[1]}`;sista=r}}
+    if(q[2]){d+=`L${q[0]} ${q[1]}`;bitar.push([sista,q])}f=q;tf=t;inne=q[2]}
+   if(!d)return;const stor=v%1e5===0;streck(d,stor?2:1,'#1f5f99');if(steg===1e5)return;
+   const tal=steg===100?String((Math.round(v/100)%1000+1000)%1000).padStart(3,'0'):String((Math.round(v/1000)%100+100)%100).padStart(2,'0');
+   for(const[A,B]of bitar){const i=fast?1:0,mal=fast?yl:xl;if((A[i]-mal)*(B[i]-mal)>0||A[i]===B[i])continue;const u=(mal-A[i])/(B[i]-A[i]),c=A[1-i]+(B[1-i]-A[1-i])*u;
+    if(fast?c>view.x+26*px&&c<view.x+view.w-16*px:c>view.y+34*px&&c<yl-14*px)etikett.push(fast?[c,yl,tal,'middle',12]:[xl,c+4*px,tal,'start',12]);break}};
+  for(let E=Math.ceil((e0-m)/steg)*steg;E<=e1+m;E+=steg)dra(true,E,n0-m,n1+m);
+  for(let N=Math.ceil((n0-m)/steg)*steg;N<=n1+m;N+=steg)dra(false,N,e0-m,e1+m)}
+ // zongränsen
+ if(flera){const z=Math.min(...zoner.keys()),lon=z*6-180,x=view.x+view.w/2,[A,B]=[view.y-view.h*.1,view.y+view.h*1.1].map(y=>lageFor(s.geo,P(x,y)[0],lon));streck(`M${A[0]} ${A[1]}L${B[0]} ${B[1]}`,2,'#b3261e',`stroke-dasharray:${8*px} ${5*px}`)}
+ etikett.forEach(e=>text(...e));
+ for(const[id,q]of rutor)text(Math.min(q.x+30*px,view.x+view.w-60*px),Math.min(q.y+(q.y<view.y+45*px?50:16)*px,yl-20*px),id+(rutor.size===1?` · ${steg>=1000?steg/1000+' km':steg+' m'}`:''),'start',12)}
 function dekor(map,make,screenText,px){
  // i helskärm mäts skala och skalstock i skärmpunkter, så att de inte växer i liggande läge
  {const u=exporterar&&ramvy?1900:full||dator&&!exporterar?340*px:view.w;
@@ -362,7 +389,7 @@ function tomkarta(map){
  const px=view.w/(map.clientWidth||340);
  const make=(t,a,to)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);to.append(e);return e};
  const screenText=a=>make('text',a,map);
- kartlager(map,px,make);dekor(map,make,screenText,px);ritaVerktyg(map,make,px);ritaRam(map,make,px);
+ kartlager(map,px,make);rutnat(map,make,px,48);dekor(map,make,screenText,px);ritaVerktyg(map,make,px);ritaRam(map,make,px);
  if(ejritade.length)screenText({x:view.x+view.w/2,y:view.y+view.h/2,'text-anchor':'middle',style:`fill:var(--red);stroke:#fff;stroke-width:${4*px};paint-order:stroke;font-weight:700;font-size:${14*px}px`}).textContent='Inget ritat – se varningarna under kartan'}
 function draw(){queueMicrotask(nordvisa);
  derive();
@@ -433,7 +460,7 @@ function draw(){queueMicrotask(nordvisa);
  map.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);osmfoljer();queueMicrotask(()=>stortext(map));
  const px=view.w/(exporterar&&ramvy?RAM[s.ram].pw*4.6:dator&&exporterar?680:map.clientWidth||340),sw=exporterar&&ramvy?px*2:view.w/440;
  const make=(t,a,to)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);to.append(e);return e};
- kartlager(map,px,make);
+ kartlager(map,px,make);rutnat(map,make,px,48);
  const layer=make('g',{transform:`rotate(${rot()*180/Math.PI})`},map);
  // figurer vrids med huvudriktningen, text hålls vågrät
  let host=layer,cur=null;
@@ -1024,7 +1051,7 @@ const svglage=p=>lageFor(s.geo,p[0],p[1]);
 function matvarde(a,b){const z=mgrsZon(a[0],a[1]),[e1,n1]=UTM.fram(a[0],a[1],z),[e2,n2]=UTM.fram(b[0],b[1],z),r=Math.atan2(e2-e1,n2-n1)+(s.nord==='geo'?konv(a[0],a[1]):0);
  return{m:Math.hypot(e2-e1,n2-n1),mils:mod(Math.round(r*3200/Math.PI)),grader:(Math.round(r*180/Math.PI)%360+360)%360}}
 function ritaVerktyg(map,make,px){const p=punkter(),egen=!!kb.bild;
- $('vrensa').hidden=!(p.nal.length||p.mat.length);$('vnal').hidden=egen;
+ $('vrensa').hidden=!(p.nal.length||p.mat.length);$('vnal').hidden=$('vrut').hidden=egen;$('vrut').setAttribute('aria-pressed',!!s.rutnat);
  const text=(x,y,t,vikt=600)=>{make('text',{x,y,'text-anchor':'middle',style:`fill:#1d2419;stroke:#fff;stroke-width:${4*px};paint-order:stroke;font-weight:${vikt};font-size:${13*px}px`},map).textContent=t};
  const nal=([x,y],namn)=>{make('path',{d:`M${x} ${y}c${-3*px} ${-8*px} ${-10*px} ${-12*px} ${-10*px} ${-20*px}a${10*px} ${10*px} 0 1 1 ${20*px} 0c0 ${8*px} ${-7*px} ${12*px} ${-10*px} ${20*px}z`,style:`fill:#e0007a;stroke:#fff;stroke-width:${2*px}`},map);text(x,y-16*px,namn,700)};
  const mat=p.mat.map(svglage);
@@ -1040,6 +1067,7 @@ function valjverktyg(v){verktyg=verktyg===v?null:v;vdrag=null;
  osmsag(verktyg==='nal'?'Tryck i kartan för att sätta nålen och se MGRS. Dra i nålen för att flytta den.':verktyg==='mat'?'Tryck på punkt A och sedan punkt B. Dra i en nål för att flytta den.':'');draw()}
 $('vnal').onclick=()=>valjverktyg('nal');$('vmat').onclick=()=>valjverktyg('mat');
 $('vrensa').onclick=()=>{s.punkter={nal:[],mat:[]};draw()};
+$('vrut').onclick=()=>{s.rutnat=!s.rutnat;draw()};
 $('vlager').onclick=()=>{s.lager=s.lager==='flyg'?'karta':'flyg';lagerbyt();draw()};
 for(const id of['allaflytt','kbflytt','kbskala'])$(id).addEventListener('click',()=>{if(verktyg){verktyg=null;$('vnal').setAttribute('aria-pressed',false);$('vmat').setAttribute('aria-pressed',false)}});
 // lyssnar på kartraden, så att verktyget går före ritningens egna handtag
@@ -1085,7 +1113,7 @@ const OVNKEY=KEY+'-ovningar';
 const ovnlas=()=>{try{const l=JSON.parse(localStorage.getItem(OVNKEY));return Array.isArray(l)?l:[]}catch(e){return[]}};
 const ovnskriv=l=>{try{localStorage.setItem(OVNKEY,JSON.stringify(l));return true}catch(e){$('ovnfel').textContent='Det gick inte att spara: minnet är fullt eller avstängt.';return false}};
 // samma innehåll? namnet och valet av flygfoto räknas inte
-const ovnsignatur=d=>{const o=JSON.parse(d);delete o.namn;delete o.lager;delete o.ram;delete o.ramc;return JSON.stringify(o)};
+const ovnsignatur=d=>{const o=JSON.parse(d);delete o.namn;delete o.lager;delete o.rutnat;delete o.ram;delete o.ramc;return JSON.stringify(o)};
 const osparad=()=>{const nu=ovnsignatur(JSON.stringify(s));return !ovnlas().some(o=>ovnsignatur(o.data)===nu)};
 function ovnoppna(data,fraga){if(osparad()&&!confirm(`Det du har framme är inte sparat och försvinner. ${fraga}?`))return;
  try{localStorage.setItem(KEY,data)}catch(e){$('ovnfel').textContent='Det gick inte att öppna: minnet är fullt eller avstängt.';return}
