@@ -136,7 +136,7 @@ body.visa #verktyg{display:none}
 body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 </style></head><body><main>
 <h1>Riskområdesplanerare</h1>
-<p>Vapen: värden ur SäkR Ehv/Pv version 4.3. Fordon: SäkR Fo/Strf version 4.0. Planeringsunderlag: behörig personal ska kontrollräkna innan skarp skjutning.</p>
+<p>Vapen: värden ur SäkR Ehv/Pv version 4.3. Fordon: SäkR Fo/Strf version 4.0, luftmål SäkR LV version 4.0. Planeringsunderlag: behörig personal ska kontrollräkna innan skarp skjutning.</p>
 <div class="g" id="gen"></div>
 <h2>Vapen och fordon</h2><div id="weap"></div><div id="addrad" style="display:flex;gap:8px;flex-wrap:wrap"><button id="add">Lägg till vapen</button><button id="addfordon" type="button">Lägg till fordon</button></div>
 <h2>Riskområde uppifrån</h2><button id="zoom" type="button" aria-pressed="false">Zooma in på skjutområdet</button>
@@ -183,7 +183,17 @@ const A9={'9 mm sk ptr m/39B, C':[1800,150],'9 mm sk ptr m/67':[1600,150]};
 const A127={'12,7 nprj/slnprj':[7000,400],'12,7 pbrsprj/brsprj (k 50)':[7000,400,50]};
 const AK=[100,100],BEN=[100,200];
 const P20={'20 mm slövnprj 20/86':[1850,0,50]};
-const STRF='Strf 90, 40 mm akan';
+const STRF='Strf 90, 40 mm akan',LVKV='Lvkv 90, 40 mm akan';
+// q3/qm: studsvinkel övrig mark / metall, betong, sten. prj: projektil (150 m k i brant/sten/tjäle, 400 m vid hårt mål). brisad: k ingår i Ys
+const AM40={},A40={};
+[['40 mm slövnprj 484 C, D',12500,75,{q3:300,qm:300,N:250,r:400,prj:true}],
+ ['40 mm slövnprj 20',12500,75,{q3:300,qm:300,N:100,r:50,prj:true}],
+ ['40 mm slövnprj 95',5000,75,{q3:500,qm:1000,N:350,r:0,cD:175,prj:true}],
+ ['40 mm slsgr 90',12500,150,{q3:300,qm:300,N:500,r:0,brisad:true}],
+ ['40 mm kulsgr 90 (A)',12500,400,{q3:300,qm:300,N:500,r:0,brisad:true}],
+ ['40 mm kulsgr 95 LK',12500,400,{q3:300,qm:300,N:500,r:0,brisad:true}],
+ ['40 mm slpprj 90',36000,75,{q3:500,qm:1000,N:350,r:0,cD:175,prj:true}],
+ ['40 mm slpprj 01 LK',36000,75,{q3:500,qm:1000,N:350,r:0,cD:175,prj:true}]].forEach(([n,D,k,i])=>{A40[n]=[D,0,k];AM40[n]=i});
 const DB={
 'Ak M4':{a:A556,v:AK},'Ak 5':{a:A556,v:AK},'Ak 24':{a:A556,v:AK},'Ak 36':{a:A556,v:AK},
 'Ak 4':{a:A762,v:AK},
@@ -199,7 +209,8 @@ const DB={
 'Grg 18, 8,4 cm':{a:{'8,4 cm slövnprj 66B':[1250,0,50],'8,4 cm sgr 23 (skarp)':[2850,0,200,{N:950}],'8,4 cm slpsgr 75 (skarp)':[1250,0,200,{}],'8,4 cm rökgr 81':[2600,0,100,{}],'8,4 cm rökgr 24A':[2350,0,150,{}]},v:AK,pv:800},
 'Grg m/48, 8,4 cm':{a:{'8,4 cm slövnprj 66B':[1300,0,50],'8,4 cm slpsgr 75 (skarp)':[1300,0,200,{}],'8,4 cm rökgr 81':[2800,0,100,{}],'8,4 cm rökgr 24A':[2450,0,150,{}]},v:AK,pv:500},
 // SäkR Fo/Strf 4.0 kap. 9: stillastående stabiliserad vagn
-[STRF]:{a:{'40 mm slövnprj 484 C, D':[12500,0,75]},v:[20,30],strf:{N:250,r:400,hard:400}}};
+[STRF]:{a:A40,v:[20,30],strf:true},
+[LVKV]:{a:A40,v:[20,30],strf:true,luft:true}};
 // splitterzon: allt inom k från området där direktträff kan ske (från f hitom Amin till Amax)
 function hull(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const half=q=>{const h=[];for(const c of q){while(h.length>1){const[a,b]=h.slice(-2);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<=0)h.pop();else break}h.push(c)}h.pop();return h};return[...half(p),...half([...p].reverse())]}
 function splinter(W,a,y0,y1,k){const t=Math.tan(a),P=[];for(const[x,y]of[[W+y0*t,y0],[W+y1*t,y1]])for(const m of[1,-1])for(let i=0;i<48;i++){const v=i*Math.PI/24;P.push([m*x+k*Math.cos(v),y+k*Math.sin(v)])}return hull(P)}
@@ -247,22 +258,29 @@ const nm=w=>(w.namn||'').trim()||`Moment ${s.w.indexOf(w)+1}`;
 function nameInput(w){const i=el('input',{type:'text',maxLength:24,value:w.namn||'',placeholder:nm(w),enterKeyHint:'done'});i.oninput=()=>{w.namn=i.value;cqi=w;draw()};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};return i}
 let tom=false,lastCqi=null,visa=false,ihop=false,bred=null,pan=[0,0],pdrag=null,zoom=false,drag=null,view=null,handles=[],selected='rikt',lines2=[],ejritade=[];
 // halva området per sida; vänster sida (vs) kan ha annan uppfångning än höger
-function calc(w){const h=calcSida(w,w.upH),o={...h,vs:!w.upV===!w.upH||DB[w.n].strf?h:calcSida(w,w.upV)};
+function calc(w){if(arLuft(w))return calcLuft(w);const h=calcSida(w,w.upH),o={...h,vs:!w.upV===!w.upH||DB[w.n].strf?h:calcSida(w,w.upV)};
  if(DB[w.n].strf)o.splint=strfYttre(w,o);return o}
+// luftmål, SäkR LV 4.0 kap. 3: sektor med V = 200 mils (k inräknat), h 13 750 m, höjd 8 000 m
+const arLuft=w=>!!DB[w.n].luft&&w.mv===3;
+function calcLuft(w){const info=AM40[w.am],k=info.brisad?(w.am.includes('kulsgr')?400:150):75,V=200,h=13750,a=R(span(w)/2+V),W=w.front/2;
+ const P=[W+h*Math.sin(a),h*Math.cos(a)];let zon=null;
+ if(info.brisad){const b=R(span(w)/2+500),L=k/Math.sin(b-a);zon=hull([[-W,0],[W,0],...[1,-1].map(m=>[m*(W+L*Math.sin(b)),L*Math.cos(b)])])}
+ const o={luft:true,qslut:null,rf:1,qs:0,sf:0,D:DB[w.n].a[w.am][0],c:0,l:0,h,Y:8000,k,V,W,f:Math.max(200,.2*w.amin),sharp:false,N:info.brisad?500:200,splint:zon,pts:[[W,0],P],a,Q:0,base:[W,0],T:P,P,E:P,pv:0,wide:P[0]};
+ return{...o,vs:o}}
 // yttre gräns för stridsfordonskanon: k utanför konturen, mynningsvinkel N och hårt mål
-function strfYttre(w,o){const S=DB[w.n].strf,b=R(span(w)/2+S.N),L=Math.max(S.r,o.k/Math.cos(o.a)/(Math.tan(b)-Math.tan(o.a))/Math.cos(b)),P=[];
+function strfYttre(w,o){const S=AM40[w.am],b=R(span(w)/2+S.N),L=Math.max(S.r,Math.max(o.k,S.cD||0)/Math.sin(b-o.a)),P=[];
  const ring=([x,y],rad)=>{for(let i=0;i<48;i++){const v=i*Math.PI/24;P.push([x+rad*Math.cos(v),Math.max(0,y+rad*Math.sin(v))])}};
  for(const p of outline(o))ring(p,o.k);
- for(const m of[1,-1]){ring([m*(o.W+L*Math.sin(b)),L*Math.cos(b)],0);if(w.mark===2)ring([m*(o.W+w.amin*Math.tan(o.a)),w.amin],S.hard)}
+ for(const m of[1,-1]){ring([m*(o.W+L*Math.sin(b)),L*Math.cos(b)],0);if(S.prj&&w.mark===2)ring([m*(o.W+w.amin*Math.tan(o.a)),w.amin],400)}
  return hull(P)}
 function calcSida(w,up){
  const g=s.g,d=DB[w.n],[D,fix,k0=0,x]=d.a[w.am],S=d.strf;
  // ≥ 20 mm: sar-uppgift saknas, därför räknas utan sar (tabell 4): vatten och hårt underlag = I, övrig mark = II
- const rf=S?(w.mark===3?2:1):w.mark,i=rf-1,k=S&&w.mark===2?150:k0;
+ const info=S?AM40[w.am]:null,rf=S?(w.mark===3?2:1):w.mark,i=rf-1,k=S&&info.prj&&w.mark===2?150:k0;
  const V=(w.mv===1?d.v[1]:d.v[0])+(w.mv===2?100:0);
  const forest=w.typ!=='open',c=forest&&up&&!d.pv?fix:[.2,.15,.08][i]*(D-w.amin);
  const{amin,amax}=w,l=Math.max(0,[.8,.6,.4][i]*D-[.7,.5,.3][i]*amax),h=amax+l;
- const q1=S?(w.mark===1?200:300):d.pv?400:[200,400,400][i],a=R(span(w)/2+V),W=w.front/2,f=S?Math.max(w.f,100):x?Math.max(w.f,50):w.f,y0=Math.max(0,amin-f);
+ const q1=S?(w.mark===1?200:w.mark===2?info.qm:info.q3):d.pv?400:[200,400,400][i],a=R(span(w)/2+V),W=w.front/2,f=S?Math.max(w.f,100):x?Math.max(w.f,50):w.f,y0=Math.max(0,amin-f);
  const sk=w.skog;
  const at=y=>[W+y*Math.tan(a),y],go=(p,ang,t)=>[p[0]+t*Math.sin(ang),p[1]+t*Math.cos(ang)];
  let pts=[[W,0]],base,Q;
@@ -283,8 +301,8 @@ function calcSida(w,up){
   if(i<0)pts.push(T,E,P);
   else{const p=kedja[i-1],q=kedja[i],t=-bortom(p)/(bortom(q)-bortom(p)),X=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
    qslut=i===kedja.length-1?Math.hypot(X[0]-base[0],X[1]-base[1]):0;pts=[...kedja.slice(0,i),X,P]}}
- const qs=forest?1000:q1,sf=d.pv?.1:S?(qs<=200?.05:.08):(qs<=200?.05:qs<=400?.1:.25);
- const Y=sf*([.8,.6,.4][i]*D-[.7,.5,.3][i]*amin)+(x||/sprj/.test(w.am)?k:0);
+ const qs=forest?1000:q1,sf=d.pv?.1:S?(qs<=200?.05:qs<=300?.08:qs<=500?.14:.25):(qs<=200?.05:qs<=400?.1:.25);
+ const Y=sf*([.8,.6,.4][i]*D-[.7,.5,.3][i]*amin)+(x||info?.brisad||/sprj/.test(w.am)?k:0);
  return{qslut,rf,qs,sf,D,c,l,h,Y,k,V,W,f,sharp:!!x,N:x&&x.N||500,splint:x?splinter(W,a,y0,amax,k):null,pts,a,Q,base,T,P,E,pv:d.pv,wide:Math.max(...pts.map(p=>p[0]))}}
 // riskområdets kontur för ett vapen, räknat från dess egen eldställning
 function halva(o){const head=o.pts.slice(0,-1),P=o.pts[o.pts.length-1],an=Math.atan2(P[0]-o.W,P[1]),arc=[];
@@ -344,15 +362,17 @@ function draw(){queueMicrotask(nordvisa);
  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
  const g=s.g,warn=[],map=$('map'),res=$('res');map.textContent=res.textContent=$('warn').textContent=$('live').textContent='';handles=[];lines2=[];
  const list=[];
- s.w.forEach(w=>{const min=DB[w.n].strf?100:DB[w.n].a[w.am][3]?50:0;if(min){if(!(w.f>=min)){if(w.fEgen===undefined)w.fEgen=w.f>=0?w.f:0;w.f=min}}else if(w.fEgen!==undefined){if(w.f===50||w.f===100)w.f=w.fEgen;delete w.fEgen}});
+ s.w.forEach(w=>{if(arLuft(w)){if(w.fEgen===undefined)w.fEgen=w.f>=0?w.f:0;w.f=w.fLuft=Math.ceil(Math.max(200,w.amin>=0?.2*w.amin:0));return}if(w.fLuft!==undefined){w.f=w.fEgen??0;delete w.fEgen;delete w.fLuft}const min=DB[w.n].strf?100:DB[w.n].a[w.am][3]?50:0;if(min){if(!(w.f>=min)){if(w.fEgen===undefined)w.fEgen=w.f>=0?w.f:0;w.f=min}}else if(w.fEgen!==undefined){if(w.f===50||w.f===100)w.f=w.fEgen;delete w.fEgen}});
  s.w.forEach((w,n)=>{if(!(span(w)<=2000)){warn.push(`${nm(w)}: vinkeln från vänster till höger skjutgräns får vara högst 2 000 mils. Kontrollera att gränserna inte är omkastade.`);return}
   if(!(w.front>=0&&w.f>=0)){warn.push(`${nm(w)}: fyll i bredd och f.`);return}
   if(!(w.amin>=0&&w.amax>=0)){warn.push(`${nm(w)}: fyll i Amin och Amax.`);return}
   if(w.amax<=w.amin){warn.push(`${nm(w)}: Amax måste vara större än Amin.`);return}
   if(w.typ==='mot'&&!(w.skog>=0)){warn.push(`${nm(w)}: fyll i avståndet till skogsbrynet.`);return}
-  if(DB[w.n].strf&&(w.typ!=='open'||w.mv===2)){warn.push(`${nm(w)}: Strf 90 räknas bara för stillastående vagn i öppen terräng.`);return}
+  if(DB[w.n].strf&&(w.typ!=='open'||w.mv===2)){warn.push(`${nm(w)}: fordonskanon räknas bara för stillastående vagn i öppen terräng.`);return}
+  if(w.mv===3&&!DB[w.n].luft){warn.push(`${nm(w)}: luftmål finns bara för Lvkv 90.`);return}
+  if(arLuft(w)&&(AM40[w.am].cD||w.am.includes('slpprj'))){warn.push(`${nm(w)}: underkalibrig ammunition räknas inte mot luftmål i appen. Välj annan ammunition.`);return}
   const o=calc(w);
-  if(DB[w.n].strf&&w.amin<o.f+o.k)warn.push(`${nm(w)}: Amin ${fmt(w.amin)} m är för kort. Kortaste skjutavstånd är f + k = ${fmt(o.f+o.k)} m.`);
+  if(DB[w.n].strf&&!o.luft&&w.amin<o.f+o.k)warn.push(`${nm(w)}: Amin ${fmt(w.amin)} m är för kort. Kortaste skjutavstånd är f + k = ${fmt(o.f+o.k)} m.`);
   if(w.amax>o.D){warn.push(nm(w)+': Amax är längre än Dmax.');return}
   list.push({w,n:n+1,ox:w.x||0,oy:w.y||0,dl:delta(w),col:farg(w),...o});
   if(w.amin<w.f+o.k&&!o.pv&&!DB[w.n].strf)warn.push(nm(w)+': Amin är kortare än f + k.');
@@ -417,7 +437,7 @@ function draw(){queueMicrotask(nordvisa);
    sec(R(span(o.w)/2+o.pv),70,-1);sec(R(span(o.w)/2+o.N),o.k,1)}});
  for(const o of list)if(o.splint){nu=o;form('M'+o.splint.map(([x,y])=>`${x} ${-y}`).join('L')+'Z','--amber',.12,true)}
  ritaGranser(layer,make,former,px,ren,ihopslagen);
- if(!ren)for(const o of list)if(o.splint&&o.w===cqi){place(o);add('text',{x:0,y:-((DB[o.w.n].strf?o.h:o.w.amax)+o.k)-5*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:600;font-size:${13*px}px`}).textContent=`${DB[o.w.n].strf?'yttre gräns, k':'splitter k'} ${fmt(o.k)} m`}
+ if(!ren)for(const o of list)if(o.splint&&!o.luft&&o.w===cqi){place(o);add('text',{x:0,y:-((DB[o.w.n].strf?o.h:o.w.amax)+o.k)-5*px,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:600;font-size:${13*px}px`}).textContent=`${DB[o.w.n].strf?'yttre gräns, k':'splitter k'} ${fmt(o.k)} m`}
  const seen=new Set();
  for(const o of ren?[]:list){const key=[o.ox,o.oy,o.w.gv,o.w.gh,o.w.amin,o.w.amax,o.w.front].join();if(seen.has(key))continue;seen.add(key);place(o);const n=am(o),f=bm(o);
   add('path',{d:`M${-n} ${-o.w.amin}L${-f} ${-o.w.amax}L${f} ${-o.w.amax}L${n} ${-o.w.amin}Z`,style:'fill:var(--ink);fill-opacity:.3'})}
@@ -481,11 +501,12 @@ function draw(){queueMicrotask(nordvisa);
  list.forEach(o=>{const kort=el('section',{className:'rk'});kort.style.borderColor=`var(${o.col})`;
   kort.append(el('h3',{textContent:`${nm(o.w)} – ${o.w.n}`}));const dl=el('dl');kort.append(dl);
   const sp=(o.splint||[]).map(p=>p[0]),br=Math.max(o.wide,...sp)+Math.max(o.vs.wide,...sp),lika=o.vs.c===o.c;
-  [['h · längd',`${fmt(o.h)} m`,1],[lika?'c · sida':'c vä / hö (m)',lika?`${fmt(o.c)} m`:`${fmt(o.vs.c)} / ${fmt(o.c)}`,1],['Riskbredd',`${fmt(br)} m`,1],
-   ['l · efter Amax',`${fmt(o.l)} m`],['V · vinkel',`${o.V} mils`],['Ys · studshöjd',`${fmt(o.Y)} m`],['Dmax',`${fmt(o.D)} m`]].forEach(([t,v,stor])=>{const d=el('div',{className:stor?'stor':''});d.append(el('dt',{textContent:t}),el('dd',{textContent:v}));dl.append(d)});
+  (o.luft?[['h · längd',`${fmt(o.h)} m`,1],['Riskbredd',`${fmt(br)} m`,1],['Höjd',`${fmt(o.Y)} m`,1],['V · vinkel',`${o.V} mils`],['f · på marken',`${fmt(o.f)} m`],['k',`${fmt(o.k)} m`]]:[['h · längd',`${fmt(o.h)} m`,1],[lika?'c · sida':'c vä / hö (m)',lika?`${fmt(o.c)} m`:`${fmt(o.vs.c)} / ${fmt(o.c)}`,1],['Riskbredd',`${fmt(br)} m`,1],
+   ['l · efter Amax',`${fmt(o.l)} m`],['V · vinkel',`${o.V} mils`],['Ys · studshöjd',`${fmt(o.Y)} m`],['Dmax',`${fmt(o.D)} m`]]).forEach(([t,v,stor])=>{const d=el('div',{className:stor?'stor':''});d.append(el('dt',{textContent:t}),el('dd',{textContent:v}));dl.append(d)});
   kort.append(utrDel(o));res.append(kort)});
  if(list.some(o=>o.sharp))$('warn').append(el('li',{textContent:'Skarp ammunition och rökgranat: splitterzonen är appens tolkning av SäkR och är inte kontrollerad mot figurerna. Använd den inte som underlag för skarp skjutning utan egen konstruktion enligt SäkR.',style:'color:var(--red);font-weight:700'}));
- if(list.some(o=>DB[o.w.n].strf))$('warn').append(el('li',{textContent:'Strf 90: provversion, inte kontrollerad mot räkneexempel. Räknad utan spetsanslagsrör. Mynningsvinkelns utsträckning (r 400 m) och zonen vid hårt mål är appens tolkning. Sandåsar, vägbankar och banhöjd ingår inte.',style:'color:var(--red);font-weight:700'}));
+ if(list.some(o=>o.luft))$('warn').append(el('li',{textContent:'Luftmål: provversion. Sektorn visar hela riskområdet, inte det rörliga inre området. Zonen vid pjäsplatsen är appens tolkning. Kontrollera att ammunitionen får användas mot luftmål.',style:'color:var(--red);font-weight:700'}));
+ if(list.some(o=>DB[o.w.n].strf&&!o.luft))$('warn').append(el('li',{textContent:'Fordonskanon: provversion, inte kontrollerad mot räkneexempel. Räknad utan spetsanslagsrör och med Dmax (inte D20). Mynningsvinkelns utsträckning och zonen vid hårt mål är appens tolkning. Sandåsar, vägbankar och banhöjd ingår inte.',style:'color:var(--red);font-weight:700'}));
  if(list.some(o=>o.pv))$('warn').append(el('li',{textContent:'Pv-vapen: riskområde bakåt u = 70 m. Ingen får stå i tryckzonen.'}))}
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const step=(v,n)=>Math.round(v/n)*n;
@@ -609,7 +630,7 @@ async function bild(){const d=visa&&s.ram&&s.ramc?RAM[s.ram]:null,mm=v=>Math.rou
  if(d)lagg('Skala 1:20 000 vid utskrift på A4 i verklig storlek (100 %). Geografisk norr uppåt. 5 cm på pappret = 1 000 m.');
  if(utanfor)lagg('OFULLSTÄNDIG BILD. Delar av riskområdet ligger utanför utskriftsramen.','bold','#b3261e');
  if(ejritade.length)lagg(`OFULLSTÄNDIG BILD. Ej ritat: ${ejritade.map(nm).join(', ')}.`,'bold','#b3261e');
- s.w.forEach(w=>lagg(`${ejritade.includes(w)?'EJ RITAT – ':''}${nm(w)}: ${w.n}, ${w.am}. Skgr vä ${mils(w.gv)}, hö ${mils(w.gh)}. Amin ${fmt(w.amin)} m, Amax ${fmt(w.amax)} m.${w.typ!=='open'&&!DB[w.n].pv&&!DB[w.n].strf&&(w.upV||w.upH)?` Uppfångande skog: vä ${w.upV?'ja':'nej'}, hö ${w.upH?'ja':'nej'}.`:''}`,'',LJUS[farg(w)]));
+ s.w.forEach(w=>lagg(`${ejritade.includes(w)?'EJ RITAT – ':''}${nm(w)}: ${w.n}, ${w.am}. Skgr vä ${mils(w.gv)}, hö ${mils(w.gh)}. Amin ${fmt(w.amin)} m, Amax ${fmt(w.amax)} m.${arLuft(w)?' Luftmål.':''}${w.typ!=='open'&&!DB[w.n].pv&&!DB[w.n].strf&&(w.upV||w.upH)?` Uppfångande skog: vä ${w.upV?'ja':'nej'}, hö ${w.upH?'ja':'nej'}.`:''}`,'',LJUS[farg(w)]));
  $('warn').querySelectorAll('li').forEach(li=>lagg('VARNING: '+li.textContent,'bold','#b3261e'));
  lagg(`Skjutgränser i mils räknade från ${s.nord==='geo'?'geografisk norr':'kartnorr (rutnätsnorr)'}.`);
  lagg('Planeringsunderlag. Behörig personal ska kontrollräkna innan skarp skjutning.'+(d?'':' Bilden är inte i fast skala, använd skalstocken.'));
@@ -849,6 +870,7 @@ function nordvisa(){const e=$('nord');e.value=s.nord==='geo'?'geo':'karta';const
 const utrOppen=new WeakSet(),tal=v=>String(Math.round(v*100)/100).replace('.',',');
 function utrakning(o){const w=o.w,d=DB[w.n],[D,fix,,x]=d.a[w.am],k=o.k,i=o.rf-1,skog=w.typ!=='open',rad=[];
  const r=(grupp,namn,formel,varde,not)=>rad.push({grupp,namn,formel,varde,not});
+ if(o.luft){r('Luftmål','h','tabell 4, bogserat mål',`${fmt(o.h)} m`);r('Luftmål','V','utanför skjutgräns, k inräknat',`${o.V} mils`);r('Luftmål','Höjd','tabell 5',`${fmt(o.Y)} m`);r('Luftmål','f','20 % av Amin, minst 200 m',`${fmt(o.f)} m`);r('Luftmål','k','tabell 4',`${fmt(o.k)} m`);r('Luftmål','N','mynningsvinkel',`${o.N} mils`);return rad}
  r('Indata','Dmax','ur ammunitionsvärdena',`${fmt(D)} m`);
  r('Indata','Riskfall',`${['I','II','III'][i]} · ${TERR.find(t=>t[0]===w.typ)[1].toLowerCase()}`,'');
  r('Indata','Amin / Amax','',`${fmt(w.amin)} / ${fmt(w.amax)} m`);
@@ -866,7 +888,7 @@ function utrakning(o){const w=o.w,d=DB[w.n],[D,fix,,x]=d.a[w.am],k=o.k,i=o.rf-1,
  r('Höjd','Ys',`${tal(sf)} · (${tal([.8,.6,.4][i])} · ${fmt(D)} − ${tal([.7,.5,.3][i])} · ${fmt(w.amin)})${medk&&k?` + k ${fmt(k)}`:''}`,`${fmt(o.Y)} m`);
  r('Övrigt','f',d.strf?'minst 100 m':x&&w.f<50?'minst 50 m för denna ammunition':'bedömt värde',`${fmt(o.f)} m`);
  if(o.sharp){r('Övrigt','Splitteravstånd k','ur ammunitionsvärdena',`${fmt(o.k)} m`);r('Övrigt','Kortaste skjutavstånd','f + k',`${fmt(o.f+o.k)} m`)}
- if(d.strf){r('Övrigt','k','yttre gräns utanför konturen',`${fmt(o.k)} m`);r('Övrigt','N','mynningsvinkel utanför skjutgräns',`${d.strf.N} mils`);r('Övrigt','Kortaste skjutavstånd','f + k',`${fmt(o.f+o.k)} m`)}
+ if(d.strf){r('Övrigt','k','yttre gräns utanför konturen',`${fmt(o.k)} m`);r('Övrigt','N','mynningsvinkel utanför skjutgräns',`${AM40[w.am].N} mils`);r('Övrigt','Kortaste skjutavstånd','f + k',`${fmt(o.f+o.k)} m`)}
  if(d.pv)r('Övrigt','Bakåt (u)',`vinkel ${d.pv} mils`,'70 m');
  const sp=(o.splint||[]).map(p=>p[0]),h=Math.max(o.wide,...sp),v=Math.max(o.vs.wide,...sp);
  r('Bredd','Riskbredd',`vänster ${fmt(v)} + höger ${fmt(h)} (mätt i figuren)`,`${fmt(h+v)} m`);
@@ -908,7 +930,7 @@ function buildLimits(){const box=$('grans');box.textContent='';
    row.append(lab,btn(-1,'−','Minska'),r,btn(1,'+','Öka'));gb.append(row)});
   const g2=el('div',{className:'g'});gb.append(g2);
   terrain(g2,w);
-  sel(g2,w,'mv','Mål och skytt',[[0,'Stillastående mål'],[1,'Rörligt mål'],[2,'Skytt under förflyttning']],()=>{cqi=w});g2.lastChild.style.gridColumn='1/-1';
+  sel(g2,w,'mv','Mål och skytt',d.luft?[[0,'Stillastående markmål'],[1,'Rörligt markmål'],[3,'Luftmål (SäkR LV)']]:d.strf?[[0,'Stillastående mål'],[1,'Rörligt mål']]:[[0,'Stillastående mål'],[1,'Rörligt mål'],[2,'Skytt under förflyttning']],()=>{cqi=w});g2.lastChild.style.gridColumn='1/-1';
   if(!d.pv&&!d.strf)[['upV','Uppfångande skog vänster'],['upH','Uppfångande skog höger']].forEach(([k,t])=>sel(g2,w,k,t,[[0,'Nej'],[1,'Ja']],()=>{cqi=w}));
   const fl=el('div',{className:'farger'});fl.setAttribute('role','group');fl.setAttribute('aria-label','Färg på riskområdet');
   COL.forEach((c,i)=>{const b=el('button',{type:'button'});b.dataset.fri=i;b.style.background=`var(${c})`;b.setAttribute('aria-label',FARGNAMN[i]);b.title=FARGNAMN[i];b.onclick=()=>{w.farg=i;cqi=w;draw()};fl.append(b)});
@@ -940,7 +962,8 @@ function cqLines(list,add,px,ren){const sel=$('cqsel'),names=[...list.map(o=>`${
  if([...sel.options].map(o=>o.text).join('|')!==names.join('|')){sel.textContent='';names.forEach((n,i)=>sel.add(new Option(n,i)))}
  const idx=list.findIndex(o=>o.w===cqi);sel.value=tom?list.length:idx;sel.onchange=()=>{const o=list[+sel.value];if(o){cqi=o.w;tom=false}else tom=true;draw()};
  if(ren)return;
- const o=list[idx],u=[Math.sin(o.a),Math.cos(o.a)],n=[Math.cos(o.a),-Math.sin(o.a)];
+ const o=list[idx];if(o.luft){add('text',{x:0,y:-o.h*.6,'text-anchor':'middle',style:`fill:var(--ink);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:600;font-size:${13*px}px`}).textContent='Luftmål · V 200 mils';return}
+ const u=[Math.sin(o.a),Math.cos(o.a)],n=[Math.cos(o.a),-Math.sin(o.a)];
  const at=(p,v,t)=>[p[0]+v[0]*t,p[1]+v[1]*t],S=[o.W,0];
  const label=(p,text,anchor)=>add('text',{x:p[0],y:-p[1],'text-anchor':anchor,style:`fill:var(--ink);stroke:var(--card);stroke-width:${4*px};paint-order:stroke;font-weight:600;font-size:${13*px}px`}).textContent=text;
  const olika=o.vs.c!==o.c;
