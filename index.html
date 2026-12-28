@@ -83,13 +83,17 @@ body.dator.visa #vanster{overflow:hidden}body.dator.visa #vanster>p,body.dator.v
 body.dator.full #hoger{position:static}
 #oversikt{position:absolute;inset:0;z-index:6;background:#eef0e8;color:#1d2419}#oversikt[hidden],#osmsvar[hidden]{display:none}
 #oversiktkarta{position:absolute;inset:0}
-#sikte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1000;pointer-events:none;font:300 44px/1 system-ui,sans-serif;color:#b3261e;text-shadow:0 0 3px #fff,0 0 3px #fff}
+#oversiktknappar button[hidden]{display:none}#oversiktkarta.leaflet-container,#kartrad.nytt #map{cursor:crosshair}
+#nyttrad{position:absolute;left:8px;right:8px;bottom:44px;z-index:1003;display:flex;justify-content:center;pointer-events:none}#nyttrad[hidden]{display:none}
+#nyttrad div{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:440px;background:#1f5f99;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;box-shadow:0 4px 16px #0006;font-size:14px;font-weight:600}
+#nyttrad button{width:auto;flex:none;min-height:44px;padding:0 16px;background:#fff;color:#1d2419;border:0;border-radius:8px}
+#kartrad.nytt #oversiktknappar{display:none}body.visa #nyttrad{display:none}
 #osmsvar{position:absolute;left:52px;right:8px;top:8px;max-width:420px;z-index:1001;background:#fff;border:1px solid #c7ccbc;border-radius:8px;box-shadow:0 4px 16px #0004;padding:4px;max-height:60%;overflow:auto}
 #osmsvar button{display:block;text-align:left;border:0;background:#fff;color:#1d2419;font-size:13px}#osmsvar p{margin:8px;color:#5b6453;font-size:13px}
 #oversiktknappar{position:absolute;left:8px;right:8px;bottom:26px;z-index:1000;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
 #oversiktknappar p{flex-basis:100%;text-align:center;margin:0;font-size:13px;color:#1d2419;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 #oversiktknappar button{pointer-events:auto;width:auto;padding:0 18px;border-radius:24px;background:#fff;color:#1d2419;border:1px solid #c7ccbc;box-shadow:0 2px 10px #0005}
-#oversiktknappar #placera{background:#1f5f99;color:#fff;border-color:#1f5f99}
+#oversiktknappar #ovvapen,#oversiktknappar #ovfordon{background:#1f5f99;color:#fff;border-color:#1f5f99}
 body.full #oversikt{z-index:10}
 .mgrsfel{color:var(--red)}
 [data-mgrs]{font-variant-numeric:tabular-nums;text-transform:uppercase}
@@ -153,8 +157,8 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 </div>
 <div class="kb" id="visbar"><button type="button" id="visbtn">Visningsläge</button><button type="button" id="fullbtn">Helskärm</button><button type="button" id="ihopbtn" aria-pressed="false" hidden>Slå ihop områden</button><button type="button" id="pngbtn" hidden>Spara som PNG</button><button type="button" id="pdfbtn" hidden>Spara som PDF</button><select id="ramval" aria-label="Utskriftsram" hidden><option value="">Ingen A4-ram</option><option value="st">A4 stående 1:20 000</option><option value="li">A4 liggande 1:20 000</option></select><p id="ramtips" hidden></p><button type="button" id="ovnbtn">Övningar</button></div>
 <div id="bildut" hidden><p>Håll in på bilden för att spara eller dela den.</p><img id="bildimg" alt="Exporterad bild av riskområdet"></div>
-<div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="sikte" aria-hidden="true">+</div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p>Zooma in tills siktet står på skjutplatsen.</p><button type="button" id="placera">Lägg övningen här</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vrut" class="vk" aria-pressed="false" aria-label="MGRS-rutnät" title="MGRS-rutnät"><i>▦</i> <span>Rutnät</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
-<p style="font-size:13px;margin:6px 0">Håll in på ett vapens punkt i kartan för att byta namn, kopiera, låsa eller radera. Håll in på en tom yta för att klistra in. Med vald skala kan du dra i kartan för att flytta utsnittet; skalan på skärmen är ungefärlig.</p>
+<div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p id="ovtips" aria-live="polite"></p><button type="button" id="ovvapen" hidden>Nytt vapen här</button><button type="button" id="ovfordon" hidden>Nytt fordon här</button><button type="button" id="placera" hidden>Flytta övningen hit</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><div id="nyttrad" hidden><div role="status"><span id="nytttext"></span><button type="button" id="nyttavbryt">Avbryt</button></div></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vrut" class="vk" aria-pressed="false" aria-label="MGRS-rutnät" title="MGRS-rutnät"><i>▦</i> <span>Rutnät</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
+<p style="font-size:13px;margin:6px 0">Håll in på ett vapens punkt i kartan för att byta namn, kopiera, låsa eller radera. Håll in på en tom yta för att lägga till ett moment där eller klistra in. Med vald skala kan du dra i kartan för att flytta utsnittet; skalan på skärmen är ungefärlig.</p>
 <button id="undo" type="button" hidden>Ångra radering</button>
 <dialog id="ovn" aria-labelledby="ovnrubrik"><h2 id="ovnrubrik">Övningar</h2>
 <form class="rad" id="ovnform"><input id="ovnnamn" type="text" maxlength="40" placeholder="Namn på övningen" aria-label="Namn på övningen" enterkeyhint="done"><button type="submit">Spara</button></form>
@@ -225,7 +229,7 @@ const DB={
 // splitterzon: allt inom k från området där direktträff kan ske (från f hitom Amin till Amax)
 function hull(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const half=q=>{const h=[];for(const c of q){while(h.length>1){const[a,b]=h.slice(-2);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<=0)h.pop();else break}h.push(c)}h.pop();return h};return[...half(p),...half([...p].reverse())]}
 function splinter(W,a,y0,y1,k){const t=Math.tan(a),P=[];for(const[x,y]of[[W+y0*t,y0],[W+y1*t,y1]])for(const m of[1,-1])for(let i=0;i<48;i++){const v=i*Math.PI/24;P.push([m*x+k*Math.cos(v),y+k*Math.sin(v)])}return hull(P)}
-let s={g:{typ:'mot',mark:2,amin:20,amax:600,f:0,front:50,gv:6200,gh:200,sek:400,skog:300,rikt:0},w:['Ksp 58 med benstöd','Ak M4','Grg 18, 20 mm övningsvapen'].map(n=>({n,am:Object.keys(DB[n].a)[0],mv:0,up:0}))};
+let s={g:{typ:'mot',mark:2,amin:20,amax:600,f:0,front:50,gv:6200,gh:200,sek:400,skog:300,rikt:0},w:[]};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.g&&x.w.every(w=>DB[w.n]&&DB[w.n].a[w.am]))s=x}catch(e){}
 if(!(s.g.rikt>=0))s.g.rikt=0;
 const mod=v=>((v%6400)+6400)%6400;
@@ -259,8 +263,13 @@ function build(){
  const G=$('gen'),g=s.g;G.textContent='';
 
  $('weap').textContent='';}
-$('addfordon').onclick=()=>{const c=cqi||s.g;s.w.push(own({n:STRF,am:Object.keys(DB[STRF].a)[0],mv:0,up:0,typ:'open',mark:c.mark,amin:500,amax:1500,f:100,front:10,skog:s.g.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()}));cqi=s.w[s.w.length-1];tom=false;build();draw()};
-$('add').onclick=()=>{s.w.push(own({n:'Ak 5',am:Object.keys(A556)[0],mv:0,up:0,amin:cqi?cqi.amin:s.g.amin,amax:cqi?cqi.amax:s.g.amax,typ:cqi?cqi.typ:s.g.typ,mark:cqi?cqi.mark:s.g.mark,f:cqi?cqi.f:s.g.f,front:cqi?cqi.front:s.g.front,skog:cqi?cqi.skog:s.g.skog,gv:cqi?cqi.gv:s.g.gv,gh:cqi?cqi.gh:s.g.gh,farg:ledigFarg()}));cqi=s.w[s.w.length-1];tom=false;build();draw()};
+// ett nytt moment ärver riktning och avstånd från det valda
+function nyttMoment(typ,x,y){const c=cqi||s.g,w=typ==='fordon'
+ ?own({n:STRF,am:Object.keys(DB[STRF].a)[0],mv:0,up:0,typ:'open',mark:c.mark,amin:500,amax:1500,f:100,front:10,skog:s.g.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()})
+ :own({n:'Ak 5',am:Object.keys(A556)[0],mv:0,up:0,amin:c.amin,amax:c.amax,typ:c.typ,mark:c.mark,f:c.f,front:c.front,skog:c.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()});
+ w.x=clamp(step(x,5),-20000,20000);w.y=clamp(step(y,5),-20000,20000);s.w.push(w);cqi=w;tom=false;build();draw()}
+$('addfordon').onclick=()=>borjaNytt('fordon');
+$('add').onclick=()=>borjaNytt('vapen');
 const R=m=>m*2*Math.PI/6400;
 const TERR=[['open','Öppen terräng'],['mot','Mot skog'],['in','I skog']];
 const FALL=[[1,'Riskfall I – vatten eller is'],[2,'Riskfall II – stenbunden/tjälad mark, metall, betong'],[3,'Riskfall III – övrig mark']];
@@ -611,7 +620,7 @@ function longPress(cx,cy,pos){if(visa)return;tryck=null;const h=near(cx,cy);
  if(drag){drag=null;draw()}
  if(h&&h.k==='pos'){const w=h.w||cqi;if(!w)return;cqi=w;draw();
   openMenu(cx,cy,`${nm(w)} – ${w.n}`,[['Byt namn',()=>rename(w)],['Kopiera riskområdet',()=>{clip={...w}}],[w.last?'Lås upp riskområdet':'Lås riskområdet',()=>{w.last=!w.last;draw()}],['Radera riskområdet',()=>removeWeapon(w),!!w.last,'del']])}
- else if(!h)openMenu(cx,cy,clip?`Kopierat: ${clip.namn||clip.n}`:'Inget kopierat än',[['Klistra in här',()=>pasteAt(...pos),!clip]])}
+ else if(!h)openMenu(cx,cy,clip?`Kopierat: ${clip.namn||clip.n}`:'Inget kopierat än',[['Nytt vapen här',()=>nyttMoment('vapen',...pos)],['Nytt fordon här',()=>nyttMoment('fordon',...pos)],['Klistra in här',()=>pasteAt(...pos),!clip]])}
 svg.addEventListener('pointerdown',e=>{cancelPress();if(e.button>0)return;const cx=e.clientX,cy=e.clientY,pos=where(e),h=near(cx,cy);
  if(h&&h.k!=='pos')return;
  press={x:cx,y:cy,t:setTimeout(()=>{press=null;longPress(cx,cy,pos)},550)}});
@@ -1044,7 +1053,19 @@ function lagerbyt(){const flyg=s.lager==='flyg',url=flyg?FLYG:ruta,max=flyg?18:1
  if(ov){if(ovlager)ovlager.remove();ovlager=L.tileLayer(url,{maxNativeZoom:max,maxZoom:19,attribution:flyg?FLYGKALLA:OSMKALLA}).addTo(ov)}
  if(flyg)$('osmkalla').textContent=FLYGKALLA;else $('osmkalla').innerHTML=OSMKALLA;
  $('vlager').setAttribute('aria-pressed',flyg)}
-let verktyg=null,vdrag=null;
+let verktyg=null,vdrag=null,nytt=null;
+function borjaNytt(typ){if(visa)return;if(allaon)allalage(false);if(kb.mode){kb.mode=null;kbui()}closeMenu();osmsag('');
+ nytt=typ;verktyg='nytt';vdrag=null;$('vnal').setAttribute('aria-pressed',false);$('vmat').setAttribute('aria-pressed',false);
+ nyttsag();$('nyttrad').hidden=false;$('kartrad').classList.add('nytt');
+ const q=$('kartrad').getBoundingClientRect();if(!dator&&!full&&(q.top<-20||q.bottom>innerHeight+20))$('kartrad').scrollIntoView({behavior:'smooth',block:'start'})}
+function nyttsag(t){$('nytttext').textContent=t||`Tryck i kartan där ${nytt==='fordon'?'fordonet':'eldställningen'} ska stå.`}
+function slutaNytt(){nytt=null;if(verktyg==='nytt')verktyg=null;vdrag=null;$('nyttrad').hidden=true;$('kartrad').classList.remove('nytt')}
+$('nyttavbryt').onclick=slutaNytt;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nytt)slutaNytt()});
+// lägger det nya momentet på en plats på marken. Ger ett felmeddelande om det inte går
+function nyttPa(typ,lat,lon){if(!s.w.length&&!kb.bild){s.geo={lat,lon};pan=[0,0];passaom=true;nyttMoment(typ,0,0);return''}
+ const[x,y]=turn(...lageFor(s.geo,lat,lon));if(Math.abs(x)>20000||Math.abs(y)>20000)return'Mer än 20 km från övriga moment.';
+ if(bred){const v={...view};nyttMoment(typ,x,y);hallvy(v)}else{pan=[0,0];passaom=true;nyttMoment(typ,x,y)}return''}
 const punkter=()=>{s.punkter=s.punkter||{};s.punkter.nal=s.punkter.nal||[];s.punkter.mat=s.punkter.mat||[];return s.punkter};
 const svglage=p=>lageFor(s.geo,p[0],p[1]);
 // avstånd och riktning från a till b, räknat i rutnätet och vid behov vridet till geografisk norr
@@ -1061,7 +1082,7 @@ function ritaVerktyg(map,make,px){const p=punkter(),egen=!!kb.bild;
  if(mat.length===2){const[a,b]=mat,v=matvarde(...p.mat),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
   text(x,y-4*px,`${fmt(v.m)} m`,700);text(x,y+13*px,`A→B ${mils(v.mils)} mils (${v.grader}°) ${s.nord==='geo'?'geogr.':'kartnorr'}`)}
  if(!egen)p.nal.map(svglage).forEach((q,i)=>{nal(q,'');text(q[0],q[1]+16*px,mgrsText(...p.nal[i]),700)})}
-function valjverktyg(v){verktyg=verktyg===v?null:v;vdrag=null;
+function valjverktyg(v){const pa=verktyg!==v;slutaNytt();verktyg=pa?v:null;vdrag=null;
  $('vnal').setAttribute('aria-pressed',verktyg==='nal');$('vmat').setAttribute('aria-pressed',verktyg==='mat');
  if(verktyg){if(allaon)allalage(false);if(kb.mode){kb.mode=null;kbui()}}
  osmsag(verktyg==='nal'?'Tryck i kartan för att sätta nålen och se MGRS. Dra i nålen för att flytta den.':verktyg==='mat'?'Tryck på punkt A och sedan punkt B. Dra i en nål för att flytta den.':'');draw()}
@@ -1069,19 +1090,20 @@ $('vnal').onclick=()=>valjverktyg('nal');$('vmat').onclick=()=>valjverktyg('mat'
 $('vrensa').onclick=()=>{s.punkter={nal:[],mat:[]};draw()};
 $('vrut').onclick=()=>{s.rutnat=!s.rutnat;draw()};
 $('vlager').onclick=()=>{s.lager=s.lager==='flyg'?'karta':'flyg';lagerbyt();draw()};
-for(const id of['allaflytt','kbflytt','kbskala'])$(id).addEventListener('click',()=>{if(verktyg){verktyg=null;$('vnal').setAttribute('aria-pressed',false);$('vmat').setAttribute('aria-pressed',false)}});
+for(const id of['allaflytt','kbflytt','kbskala'])$(id).addEventListener('click',()=>{if(nytt)slutaNytt();if(verktyg){verktyg=null;$('vnal').setAttribute('aria-pressed',false);$('vmat').setAttribute('aria-pressed',false)}});
 // lyssnar på kartraden, så att verktyget går före ritningens egna handtag
 {const rad=$('kartrad'),min=e=>verktyg&&e.target===$('map');
  rad.addEventListener('pointerdown',e=>{if(!min(e)||e.button>0)return;
   // ett andra finger blir ett vanligt nyp: släpp verktyget och låt kartan ta över
   if(!e.isPrimary){vdrag=null;if(e.pointerType!=='touch')e.stopPropagation();return}
   e.stopPropagation();e.preventDefault();closeMenu();if(e.pointerType==='touch'){fingrar.clear();nyp=null;fingrar.set(e.pointerId,[e.clientX,e.clientY]);fore=JSON.stringify(s)}
-  const q=kbp(e),r=26*view.w/bredd(),lista=punkter()[verktyg],i=lista.findIndex(p=>{const[x,y]=svglage(p);return Math.hypot(x-q[0],y-12*view.w/bredd()-q[1])<r});
+  const q=kbp(e),r=26*view.w/bredd(),lista=nytt?[]:punkter()[verktyg],i=lista.findIndex(p=>{const[x,y]=svglage(p);return Math.hypot(x-q[0],y-12*view.w/bredd()-q[1])<r});
   vdrag={id:e.pointerId,x:e.clientX,y:e.clientY,i,pan:[...pan],k:view.w/bredd(),flyttad:false};$('map').setPointerCapture(e.pointerId)},true);
  rad.addEventListener('pointermove',e=>{const d=vdrag;if(!d||e.pointerId!==d.id)return;e.stopPropagation();const dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.flyttad&&Math.hypot(dx,dy)<8)return;d.flyttad=true;
   if(d.i>=0)punkter()[verktyg][d.i]=platsFor(s.geo,...kbp(e));else pan=[d.pan[0]-dx*d.k,d.pan[1]-dy*d.k];later()},true);
  rad.addEventListener('pointerup',e=>{const d=vdrag;if(!d||e.pointerId!==d.id)return;e.stopPropagation();vdrag=null;fingrar.delete(e.pointerId);
+  if(!d.flyttad&&nytt){const f=nyttPa(nytt,...platsFor(s.geo,...kbp(e)));if(f)nyttsag(f);else slutaNytt();return}
   if(!d.flyttad&&d.i<0){const p=punkter(),ny=platsFor(s.geo,...kbp(e));if(verktyg==='nal')p.nal=[ny];else p.mat=p.mat.length===1?[p.mat[0],ny]:[ny]}draw()},true);
  rad.addEventListener('pointercancel',e=>{if(vdrag&&e.pointerId===vdrag.id)vdrag=null},true);
  rad.addEventListener('touchstart',e=>{if(min(e))e.preventDefault()},{passive:false,capture:true});
@@ -1137,7 +1159,7 @@ $('ovnform').onsubmit=e=>{e.preventDefault();const namn=$('ovnnamn').value.trim(
  const tidigare=s.namn;s.namn=namn;const post={namn,tid:Date.now(),data:JSON.stringify(s)};if(i>=0)l[i]=post;else l.unshift(post);
  if(!ovnskriv(l)){s.namn=tidigare;return}
  $('ovnfel').textContent='';draw();ovnvisa()};
-$('ovnny').onclick=()=>ovnoppna(JSON.stringify({g:s.g,w:[],geo:s.geo,nord:s.nord,lager:s.lager}),'Börja en ny övning');
+$('ovnny').onclick=()=>ovnoppna(JSON.stringify({g:s.g,w:[],geo:s.geo,nord:s.nord,lager:s.lager,rutnat:s.rutnat}),'Börja en ny övning');
 // export och import: en textfil som kan flyttas mellan mobil och dator
 $('ovnexport').onclick=()=>{const l=ovnlas();
  if(!l.length){$('ovnfel').textContent='Spara en övning först.';return}
@@ -1159,13 +1181,23 @@ document.addEventListener('keydown',e=>{if($('ovn').open&&e.key!=='Escape')e.sto
 const SVERIGE=[[55.2,10.9],[69.1,24.2]];
 var ov=null;let sokcache={},senastsok=0;
 const varldsmitt=()=>{if(!s.w.length)return[0,0];const q=s.w.map(w=>turn(w.x||0,w.y||0));return[q.reduce((a,p)=>a+p[0],0)/q.length,q.reduce((a,p)=>a+p[1],0)/q.length]};
+let ovplats=null,ovmark=null;
+function ovval(p,tips){ovplats=p;if(ovmark){ovmark.remove();ovmark=null}
+ if(p)ovmark=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#e0007a',fillOpacity:1,interactive:false}).addTo(ov);
+ $('ovvapen').hidden=$('ovfordon').hidden=!p;$('placera').hidden=!p||!s.w.length;
+ $('ovtips').textContent=tips||(p?'':s.w.length?'Tryck i kartan för att lägga till ett moment eller flytta övningen.':'Tryck i kartan där det första momentet ska stå.')}
+// på långt håll zoomar ett tryck in, så att platsen inte blir en gissning
+function ovtryck(e){const p=e.latlng.wrap();if(ov.getZoom()<12){const t='Tryck igen på den exakta platsen.';ov.setView(p,Math.min(ov.getZoom()+3,13));if(nytt)nyttsag(t);else ovval(null,t);return}
+ if(nytt)ovnytt(nytt,p);else ovval(p)}
+function ovnytt(typ,p){const f=nyttPa(typ,p.lat,p.lng);if(f){if(nytt)nyttsag(f);else $('ovtips').textContent=f+' Flytta övningen hit eller börja en ny.';return}slutaNytt();stangov()}
+$('ovvapen').onclick=()=>ovnytt('vapen',ovplats);$('ovfordon').onclick=()=>ovnytt('fordon',ovplats);
 function oppnaov(){if(!window.L)return false;if(!$('oversikt').hidden)return true;$('oversikt').hidden=false;
- if(!ov){ov=L.map('oversiktkarta',{zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90});lagerbyt();ov.fitBounds(SVERIGE)}
- ov.invalidateSize();return true}
+ if(!ov){ov=L.map('oversiktkarta',{doubleClickZoom:false,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90});lagerbyt();ov.fitBounds(SVERIGE);ov.on('click',ovtryck)}
+ ovval(null);ov.invalidateSize();return true}
 const stangov=()=>{$('oversikt').hidden=true;$('osmsvar').hidden=true;draw()};
 $('sverige').onclick=()=>{if(oppnaov())ov.fitBounds(SVERIGE)};
 $('ovstang').onclick=stangov;
-$('placera').onclick=()=>{const c=ov.getCenter().wrap(),[x,y]=varldsmitt();s.geo={lat:c.lat+y/M_PER_GRAD,lon:c.lng-x/(M_PER_GRAD*Math.cos(c.lat*Math.PI/180))};pan=[0,0];passaom=true;stangov()};
+$('placera').onclick=()=>{const c=ovplats,[x,y]=varldsmitt();s.geo={lat:c.lat+y/M_PER_GRAD,lon:c.lng-x/(M_PER_GRAD*Math.cos(c.lat*Math.PI/180))};pan=[0,0];passaom=true;stangov()};
 const svarsrad=t=>{$('osmsvar').textContent='';$('osmsvar').append(el('p',{textContent:t}));$('osmsvar').hidden=false};
 async function sok(){const t=$('osmpos').value.trim();if(!t)return;
  if(/^-?\d+([.,]\d+)?\s*[,; ]\s*-?\d+([.,]\d+)?$/.test(t)){$('oversikt').hidden=true;$('osmsvar').hidden=true;osmga();return}
@@ -1181,7 +1213,7 @@ async function sok(){const t=$('osmpos').value.trim();if(!t)return;
 $('osmga').onclick=sok;$('osmpos').onkeydown=e=>{if(e.key==='Enter')sok()};
 new ResizeObserver(()=>{if(ov&&!$('oversikt').hidden)ov.invalidateSize()}).observe($('oversikt'));
 oppnaov();
-// skalknapparna gäller även Sverigekartan, runt siktet
+// skalknapparna gäller även Sverigekartan, runt mitten
 document.querySelectorAll('#skala button').forEach(b=>{const forr=b.onclick;b.onclick=e=>{forr(e);const n=+b.dataset.n;if(!ov||$('oversikt').hidden)return;
  if(n){const c=ov.getCenter();ov.setView(c,zoomniva(c.lat,n*MPX))}else stangov()}});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{const k=$('zoom').previousElementSibling;if(ordna()){if(!dator)document.querySelectorAll('main>h2[hidden]').forEach(h=>h.hidden=false);draw()}});
