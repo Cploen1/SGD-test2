@@ -125,6 +125,8 @@ body.visa #utr{display:none}
 #verktyg i{font-style:normal}
 @media(max-width:600px){#verktyg{right:46px;top:52px;gap:5px}#verktyg button{width:44px;font-size:18px}#verktyg button span{display:none}}
 body.visa #verktyg,body.visa #gpsruta{display:none}
+#rensaalla{color:#b3261e;border-color:#b3261e;background:none}#rensaalla[hidden]{display:none}#rensa{max-width:360px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);color:var(--ink)}#rensa::backdrop{background:#0007}#rensa h2{margin:0 0 8px}#rensa p{margin:0 0 16px;line-height:1.4}#rensa div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rensa button{min-height:48px}#rensaja{background:#b3261e;color:#fff;border-color:#b3261e}
+#langt{max-width:360px;width:calc(100% - 32px);border:2px solid #b3261e;border-radius:14px;padding:18px;background:var(--card)}#langt::backdrop{background:#0007}#langt p{margin:0 0 16px;color:var(--red);font-size:17px;font-weight:700;line-height:1.35}#langt div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#langt button{min-height:48px}
 #gpsruta{position:absolute;left:8px;top:34px;z-index:4;width:max-content;max-width:calc(100% - 118px);background:#fffffff0;color:#1d2419;border:1px solid #1d241955;border-radius:10px;padding:6px 8px 8px 10px;box-shadow:0 2px 10px #0003;font-size:13px}#gpsruta[hidden],#gpsrad[hidden]{display:none}
 #gpsruta b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-user-select:all;user-select:all}#gpsruta .osaker{color:#b3261e;font-weight:600}
 #gpsrad{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#gpsrad button[hidden]{display:none}#gpsrad #gpssatt{grid-column:1/-1;background:#1f5f99;color:#fff;border-color:#1f5f99}#gpsruta button{width:auto;min-height:44px;padding:0 8px;font-size:13px;font-weight:600;background:#fff;color:#1d2419;border:1px solid #1d241955;border-radius:8px}#gpsruta #gpskopia{background:#1f5f99;color:#fff;border-color:#1f5f99}
@@ -150,7 +152,7 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 <h1>Riskområdesplanerare</h1>
 <p>Vapen: värden ur SäkR Ehv/Pv version 4.3. Fordon: SäkR Fo/Strf version 4.0, luftmål SäkR LV version 4.0. Planeringsunderlag: behörig personal ska kontrollräkna innan skarp skjutning.</p>
 <div class="g" id="gen"></div>
-<h2>Vapen och fordon</h2><div id="weap"></div><div id="addrad" style="display:flex;gap:8px;flex-wrap:wrap"><button id="add">Lägg till vapen</button><button id="addfordon" type="button">Lägg till fordon</button></div>
+<h2>Vapen och fordon</h2><div id="weap"></div><div id="addrad" style="display:flex;gap:8px;flex-wrap:wrap"><button id="add">Lägg till vapen</button><button id="addfordon" type="button">Lägg till fordon</button><button id="rensaalla" type="button" hidden>Rensa alla moment</button></div>
 <h2>Riskområde uppifrån</h2><button id="zoom" type="button" aria-pressed="false">Zooma in på skjutområdet</button>
 <label id="cq">Valt moment/vapen<select id="cqsel"></select></label>
 <div id="skala" role="group" aria-label="Kartans skala"><button type="button" data-n="0">Auto</button><button type="button" data-n="10000">1:10 000</button><button type="button" data-n="20000">1:20 000</button><button type="button" data-n="50000">1:50 000</button></div>
@@ -168,6 +170,8 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 <div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p id="ovtips" aria-live="polite"></p><button type="button" id="ovvapen" hidden>Nytt vapen här</button><button type="button" id="ovfordon" hidden>Nytt fordon här</button><button type="button" id="placera" hidden>Flytta övningen hit</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><div id="nyttrad" hidden><div role="status"><span id="nytttext"></span><button type="button" id="nyttavbryt">Avbryt</button></div></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vgps" aria-pressed="false" aria-label="Min position" title="Min position"><i>◎</i> <span>Min pos.</span></button><button type="button" id="vrut" class="vk" aria-pressed="false" aria-label="MGRS-rutnät" title="MGRS-rutnät"><i>▦</i> <span>Rutnät</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="gpsruta" hidden><span id="gpsinfo" role="status"></span><b id="gpsmgrs"></b><div id="gpsrad"><button type="button" id="gpskopia">Kopiera MGRS</button><button type="button" id="gpsmitt">Centrera</button><button type="button" id="gpsvapen">＋ Vapen här</button><button type="button" id="gpsfordon">＋ Fordon här</button><button type="button" id="gpssatt" hidden>Sätt ut här</button></div></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
 <p style="font-size:13px;margin:6px 0">Håll in på ett vapens punkt i kartan för att byta namn, kopiera, låsa eller radera. Håll in på en tom yta för att lägga till ett moment där eller klistra in. Med vald skala kan du dra i kartan för att flytta utsnittet; skalan på skärmen är ungefärlig.</p>
 <button id="undo" type="button" hidden>Ångra radering</button>
+<dialog id="rensa" aria-labelledby="rensarubrik"><h2 id="rensarubrik">Är du säker?</h2><p id="rensatext"></p><div><button type="button" id="rensanej">Avbryt</button><button type="button" id="rensaja">Rensa alla</button></div></dialog>
+<dialog id="langt" aria-labelledby="langttext"><p id="langttext" role="alert"></p><div><button type="button" id="langtangra">Ångra</button><button type="button" id="langtok">Behåll</button></div></dialog>
 <dialog id="ovn" aria-labelledby="ovnrubrik"><h2 id="ovnrubrik">Övningar</h2>
 <form class="rad" id="ovnform"><input id="ovnnamn" type="text" maxlength="40" placeholder="Namn på övningen" aria-label="Namn på övningen" enterkeyhint="done"><button type="submit">Spara</button></form>
 <p id="ovnfel" role="status"></p><ul id="ovnlista"></ul>
@@ -265,8 +269,12 @@ function turnTo(v){const g=s.g;if(!isFinite(v))return;derive();const d=Math.roun
 function turnOne(w,v){if(!w||w.last||!isFinite(v))return;const d=Math.round(v-mid(w));w.gv=mod(w.gv+d);w.gh=mod(w.gh+d);derive()}
 function setSpan(w,k,n){if(w.last)return;const v=Math.min(2000,Math.max(0,Math.round(n)));if(k==='gh')w.gh=mod(w.gv+v);else w.gv=mod(w.gh-v);derive()}
 // från vapnets egna koordinater till uppställningens, och tillbaka
-const tr=(o,[x,y])=>{const c=Math.cos(o.dl),n=Math.sin(o.dl);return[o.ox+x*c+y*n,o.oy-x*n+y*c]};
-const inv=(o,[X,Y])=>{const c=Math.cos(o.dl),n=Math.sin(o.dl),x=X-o.ox,y=Y-o.oy;return[x*c-y*n,x*n+y*c]};
+// kartprojektionens meter gäller vid övningens utgångspunkt. sk rättar storleken för moment på andra latituder
+const latSkala=lat=>s.geo&&!kb.bild&&Math.abs(lat)<85?Math.cos(s.geo.lat*Math.PI/180)/Math.cos(lat*Math.PI/180):1;
+const momSkala=w=>s.geo&&!kb.bild?latSkala(vapenPlats(w)[0]):1,lage=w=>({ox:w.x||0,oy:w.y||0,dl:delta(w),sk:momSkala(w)});
+const vySkala=()=>view&&s.geo&&!kb.bild?latSkala(platsFor(s.geo,view.x+view.w/2,view.y+view.h/2)[0]):1;
+const tr=(o,[x,y])=>{const k=o.sk||1,c=Math.cos(o.dl)*k,n=Math.sin(o.dl)*k;return[o.ox+x*c+y*n,o.oy-x*n+y*c]};
+const inv=(o,[X,Y])=>{const k=o.sk||1,c=Math.cos(o.dl)/k,n=Math.sin(o.dl)/k,x=X-o.ox,y=Y-o.oy;return[x*c-y*n,x*n+y*c]};
 const mils=v=>String(Math.round(((v%6400)+6400)%6400)).padStart(4,'0');
 const rot=()=>R(s.g.bas||0);
 // karta: x åt höger och y framåt i skyttets riktning -> skärmkoordinater
@@ -279,11 +287,21 @@ function build(){
  const G=$('gen'),g=s.g;G.textContent='';
 
  $('weap').textContent='';}
+// moment får ligga hur långt isär som helst, men appen varnar när det är långt
+const MAXL=2e6,LANGT=20000;
+function avstand(a,b){if(!s.geo||kb.bild)return Math.hypot((a.x||0)-(b.x||0),(a.y||0)-(b.y||0));const g=Math.PI/180,[p,l]=vapenPlats(a),[q,m]=vapenPlats(b),h=Math.sin((q-p)*g/2)**2+Math.cos(p*g)*Math.cos(q*g)*Math.sin((m-l)*g/2)**2;return 12742000*Math.asin(Math.sqrt(h))}
+const narmast=w=>s.w.filter(o=>o!==w).map(o=>({o,d:avstand(w,o)})).sort((a,b)=>a.d-b.d)[0];
+function langtkoll(w,angra,visaDet){const q=narmast(w);if(!q||q.d<=LANGT)return;const fore=bred;if(visaDet)visaMoment(w);
+ $('langttext').textContent=`${nm(w)} ligger ${q.d<1e5?(Math.round(q.d/100)/10).toLocaleString('sv-SE'):fmt(Math.round(q.d/1000))} km från närmaste moment (${nm(q.o)}). Kontrollera att platsen stämmer.`;
+ $('langtangra').onclick=()=>{$('langt').close();angra();if(visaDet){bred=fore;pan=[0,0];passaom=true}build();draw()};if(!$('langt').open)$('langt').showModal()}
+const taBort=w=>()=>{const i=s.w.indexOf(w);if(i>=0)s.w.splice(i,1);if(cqi===w)cqi=s.w[s.w.length-1]||null};
+function visaMoment(w){cqi=w;draw();const l=lines2.find(l=>l.o.w===w),[x,y]=turn(w.x||0,w.y||0),b=Math.max(2000,2.3*(l?l.o.h:1000)*momSkala(w)*Math.max(1,view.w/view.h));bred=()=>b;draw();pan=[pan[0]+x-view.x-view.w/2,pan[1]+y-view.y-view.h/2];draw()}
+$('langtok').onclick=()=>$('langt').close();
 // ett nytt moment ärver riktning och avstånd från det valda
 function nyttMoment(typ,x,y){const c=cqi||s.g,w=typ==='fordon'
  ?own({n:STRF,am:Object.keys(DB[STRF].a)[0],mv:0,up:0,typ:'open',mark:c.mark,amin:500,amax:1500,f:100,front:10,skog:s.g.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()})
  :own({n:'Ak 5',am:Object.keys(A556)[0],mv:0,up:0,amin:c.amin,amax:c.amaxEgen??c.amax,typ:c.typEgen??c.typ,mark:c.mark,f:c.f,front:c.front,skog:c.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()});
- w.x=clamp(step(x,5),-20000,20000);w.y=clamp(step(y,5),-20000,20000);s.w.push(w);cqi=w;tom=false;build();draw()}
+ w.x=clamp(step(x,5),-MAXL,MAXL);w.y=clamp(step(y,5),-MAXL,MAXL);s.w.push(w);cqi=w;tom=false;build();draw()}
 $('addfordon').onclick=()=>borjaNytt('fordon');
 $('add').onclick=()=>borjaNytt('vapen');
 const R=m=>m*2*Math.PI/6400;
@@ -356,7 +374,7 @@ function stortext(map){map.querySelectorAll('text').forEach(t=>{const fs=parseFl
 // A4-ramen i visningsläget: pappersmått och kartans mått på pappret i mm
 const RAM={st:{pw:210,ph:297,mw:190,mh:237},li:{pw:297,ph:210,mw:277,mh:150}},RAMSKALA=20000,DPI=200;
 let ramP=[],ramvy=null,rdrag=null;
-function ramrect(){const d=RAM[s.ram],w=d.mw*RAMSKALA/1000,h=d.mh*RAMSKALA/1000,[x,y]=lageFor(s.geo,...s.ramc);return{x:x-w/2,y:y-h/2,w,h}}
+function ramrect(){const d=RAM[s.ram],k=latSkala(s.ramc[0]),w=d.mw*RAMSKALA/1000*k,h=d.mh*RAMSKALA/1000*k,[x,y]=lageFor(s.geo,...s.ramc);return{x:x-w/2,y:y-h/2,w,h}}
 const ramutanfor=q=>ramP.some(([x,y])=>x<q.x||x>q.x+q.w||y<q.y||y>q.y+q.h);
 function ritaRam(map,make,px){const tips=$('ramtips');tips.hidden=!(visa&&s.ram&&s.ramc);if(tips.hidden||exporterar)return;
  const q=ramrect(),r=`M${q.x} ${q.y}h${q.w}v${q.h}h${-q.w}z`,ute=ramutanfor(q),B=1e6;
@@ -396,10 +414,10 @@ function rutnat(map,make,px,yt){if(!s.rutnat||!s.geo||kb.bild)return;
 function dekor(map,make,screenText,px){
  // i helskärm mäts skala och skalstock i skärmpunkter, så att de inte växer i liggande läge
  {const u=exporterar&&ramvy?1900:full||dator&&!exporterar?340*px:view.w;
- screenText({x:view.x+u*.02,y:view.y+view.h-u*(kb.bild?.02:.065),style:`fill:var(--ink);stroke:var(--card);stroke-width:${u/120};paint-order:stroke;font-size:${u/30}px`}).textContent=`Skala ca 1:${fmt(skaltal(map))} · bredd ${fmt(view.w)} m`;
+ screenText({x:view.x+u*.02,y:view.y+view.h-u*(kb.bild?.02:.065),style:`fill:var(--ink);stroke:var(--card);stroke-width:${u/120};paint-order:stroke;font-size:${u/30}px`}).textContent=`Skala ca 1:${fmt(skaltal(map))} · bredd ${fmt(Math.round(view.w/vySkala()))} m`;
  {const rund=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000].filter(v=>v<=u*.3).pop()||10,x=view.x+u*.02,y=view.y+u*.055,t=u*.012;
-  make('path',{d:`M${x} ${y-t}V${y}H${x+rund}V${y-t}`,style:`fill:none;stroke:var(--ink);stroke-width:${u/250}`},map);
-  screenText({x:x+rund+u*.015,y,style:`fill:var(--ink);stroke:var(--card);stroke-width:${u/120};paint-order:stroke;font-size:${u/32}px`}).textContent=`${fmt(rund)} m`}}
+  make('path',{d:`M${x} ${y-t}V${y}H${x+rund*vySkala()}V${y-t}`,style:`fill:none;stroke:var(--ink);stroke-width:${u/250}`},map);
+  screenText({x:x+rund*vySkala()+u*.015,y,style:`fill:var(--ink);stroke:var(--card);stroke-width:${u/120};paint-order:stroke;font-size:${u/32}px`}).textContent=`${fmt(rund)} m`}}
  const nx=view.x+view.w-20*px,ny=view.y+14*px;
  make('path',{d:`M${nx} ${ny}l${7*px} ${20*px}l${-7*px} ${-5*px}l${-7*px} ${5*px}z`,style:'fill:var(--ink)'},map);
  screenText({x:nx,y:ny+36*px,'text-anchor':'middle',style:`fill:var(--ink);font-weight:700;font-size:${13*px}px`}).textContent='N';
@@ -425,7 +443,7 @@ function draw(){queueMicrotask(nordvisa);
  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
  const g=s.g,warn=[],map=$('map'),res=$('res');map.textContent=res.textContent=$('warn').textContent=$('live').textContent='';handles=[];lines2=[];
  const list=[];
- s.w.forEach(terrSatt);s.w.forEach(dmSatt);
+ $('rensaalla').hidden=!s.w.length;s.w.forEach(terrSatt);s.w.forEach(dmSatt);
  s.w.forEach(w=>{if(arLuft(w)){if(w.fEgen===undefined)w.fEgen=w.f>=0?w.f:0;w.f=w.fLuft=Math.ceil(Math.max(200,w.amin>=0?.2*w.amin:0));return}if(w.fLuft!==undefined){w.f=w.fEgen??0;delete w.fEgen;delete w.fLuft}const min=DB[w.n].strf?100:DB[w.n].a[w.am][3]?50:0;if(min){if(!(w.f>=min)){if(w.fEgen===undefined)w.fEgen=w.f>=0?w.f:0;w.f=min}}else if(w.fEgen!==undefined){if(w.f===50||w.f===100)w.f=w.fEgen;delete w.fEgen}});
  s.w.forEach((w,n)=>{if(!(span(w)<=2000)){warn.push(`${nm(w)}: vinkeln från vänster till höger skjutgräns får vara högst 2 000 mils. Kontrollera att gränserna inte är omkastade.`);return}
   if(!(w.front>=0&&w.f>=0)){warn.push(`${nm(w)}: fyll i bredd och f.`);return}
@@ -441,7 +459,7 @@ function draw(){queueMicrotask(nordvisa);
   const o=calc(w);
   if(DB[w.n].strf&&!o.luft&&w.amin<o.f+o.k)warn.push(`${nm(w)}: Amin ${fmt(w.amin)} m är för kort. Kortaste skjutavstånd är f + k = ${fmt(o.f+o.k)} m.`);
   if(w.amax>o.D){warn.push(nm(w)+': Amax är längre än Dmax.');return}
-  list.push({w,n:n+1,ox:w.x||0,oy:w.y||0,dl:delta(w),col:farg(w),...o});
+  list.push({w,n:n+1,...lage(w),col:farg(w),...o});
   if(w.amin<w.f+o.k&&!o.pv&&!DB[w.n].strf)warn.push(nm(w)+': Amin är kortare än f + k.');
   if(o.sharp&&w.amin<o.f+o.k)warn.push(`${nm(w)}: Amin ${fmt(w.amin)} m är för kort. Kortaste skjutavstånd är f + k = ${fmt(o.f+o.k)} m.`);
   if(o.pv&&!o.sharp&&w.amin<o.k)warn.push(nm(w)+': kortaste skjutavstånd är k = 50 m.');
@@ -490,12 +508,12 @@ function draw(){queueMicrotask(nordvisa);
  const layer=make('g',{transform:`rotate(${rot()*180/Math.PI})`},map);
  // figurer vrids med huvudriktningen, text hålls vågrät
  let host=layer,cur=null;
- const place=o=>{cur=o;host=o?make('g',{transform:`translate(${o.ox} ${-o.oy}) rotate(${o.dl*180/Math.PI})`},layer):layer};
+ const place=o=>{cur=o;host=o?make('g',{transform:`translate(${o.ox} ${-o.oy}) rotate(${o.dl*180/Math.PI}) scale(${o.sk})`},layer):layer};
  const add=(t,a)=>{if(t!=='text')return make(t,a,host);const[x,y]=turn(...(cur?tr(cur,[a.x,-a.y]):[a.x,-a.y]));return make(t,{...a,x,y},map)};
  const screenText=a=>make('text',a,map);
  const line=(d,col,o=.08)=>add('path',{d,style:`fill:var(${col});fill-opacity:${o};stroke:var(${col});stroke-width:${sw}`});
  const former=[];let nu=null;
- const form=(d,col,o=.08,streck=false)=>former.push({d,col,o,streck,t:`translate(${nu.ox} ${-nu.oy}) rotate(${nu.dl*180/Math.PI})`});
+ const form=(d,col,o=.08,streck=false)=>former.push({d,col,o,streck,t:`translate(${nu.ox} ${-nu.oy}) rotate(${nu.dl*180/Math.PI}) scale(${nu.sk})`});
  list.forEach(o=>{
   nu=o;
   const p=([x,y],m=1)=>`${x*m} ${-y}`,pts=o.pts,P=pts[pts.length-1],head=pts.slice(0,-1),vp=o.vs.pts,PV=vp[vp.length-1],vhead=vp.slice(0,-1);
@@ -585,9 +603,9 @@ function solve(key,lo,hi,goal,prop){const old=s.g[key];
  for(let i=0;i<30;i++){const m=(lo+hi)/2;s.g[key]=m;if(Math.max(...s.w.map(w=>calc(w)[prop]))<goal)lo=m;else hi=m}
  s.g[key]=old;return(lo+hi)/2}
 function move(k,x,y){const g=s.g;
- if(k==='pos'){const w=drag.w;if(w.last)return;w.x=clamp(step(x,5),-20000,20000);w.y=clamp(step(y,5),-20000,20000);return}
+ if(k==='pos'){const w=drag.w;if(w.last)return;w.x=clamp(step(x,5),-MAXL,MAXL);w.y=clamp(step(y,5),-MAXL,MAXL);return}
  // Amin, Amax och bredd mäts från det valda vapnets eldställning
- if(cqi)[x,y]=inv({ox:cqi.x||0,oy:cqi.y||0,dl:delta(cqi)},[x,y]);
+ if(cqi)[x,y]=inv(lage(cqi),[x,y]);
  if((k==='amin'||k==='amax')&&cqi)setDist(cqi,k,y);
  if(k==='front'&&cqi&&!cqi.last)cqi.front=clamp(step(2*Math.abs(x),5),0,2000);
  if(k==='f'&&cqi)setDist(cqi,'f',Math.min(cqi.amin-y,Math.ceil(cqi.amin/5)*5));
@@ -605,16 +623,16 @@ function near(cx,cy){const m=svg.getScreenCTM();if(!m)return;
  if(!zoom)return onAxis();
  // annars: närmaste linje, så att man kan ta tag var som helst på den
  const p=new DOMPoint(cx,cy).matrixTransform(m.inverse()),a=rot(),x=p.x*Math.cos(a)+p.y*Math.sin(a),y=p.x*Math.sin(a)-p.y*Math.cos(a),g=s.g,unit=1/m.a;if(!cqi||cqi.last)return;const W=cqi.front/2;
- const t=Math.tan(R(span(cqi)/2)),[lx,ly]=inv({ox:cqi.x||0,oy:cqi.y||0,dl:delta(cqi)},[x,y]);
+ const t=Math.tan(R(span(cqi)/2)),[lx,ly]=inv(lage(cqi),[x,y]);
  const lines=[['amin',cqi.amin,W+cqi.amin*t,lx,ly],['amax',cqi.amax,W+cqi.amax*t,lx,ly]];if(cqi.typ==='mot')lines.push(['skog',cqi.skog,(W+cqi.amax*t)*1.5,lx,ly]);
  const hit=lines.filter(l=>Math.abs(l[3])<=l[2]+10*unit&&Math.abs(l[4]-l[1])<=22*unit).sort((u,v)=>Math.abs(u[4]-u[1])-Math.abs(v[4]-v[1]))[0];
- if(!hit)return onAxis();{const k=hit[0],o={ox:cqi.x||0,oy:cqi.y||0,dl:delta(cqi)},[vx,vy]=tr(o,[lx,hit[1]]);return{k,x:vx,y:vy,vx,vy}}}
+ if(!hit)return onAxis();{const k=hit[0],o=lage(cqi),[vx,vy]=tr(o,[lx,hit[1]]);return{k,x:vx,y:vy,vx,vy}}}
 // Sidan ska kunna rullas över kartan, men inte när man drar i ett handtag
 svg.addEventListener('touchstart',e=>{if(near(e.touches[0].clientX,e.touches[0].clientY))e.preventDefault()},{passive:false});
 svg.addEventListener('pointerdown',e=>{const h=near(e.clientX,e.clientY);if(!h||drag)return;e.preventDefault();
- const[x,y]=where(e);selected=KEYOF[h.k]||selected;if(h.k==='pos')tom=false;if(h.k==='pos'||(h.k==='rikt'&&h.w))cqi=h.w;const c=turn(...(h.p||[0,0]));drag={sx:e.clientX,sy:e.clientY,k:h.k,w:h.w,c,id:e.pointerId,b0:bearing(e,c),v0:h.k==='rikt'?mid(cqi):cqi?span(cqi):0,dx:h.vx-x,dy:h.vy-y,view};svg.setPointerCapture(e.pointerId);draw()});
+ const[x,y]=where(e);selected=KEYOF[h.k]||selected;if(h.k==='pos')tom=false;if(h.k==='pos'||(h.k==='rikt'&&h.w))cqi=h.w;const c=turn(...(h.p||[0,0]));drag={sx:e.clientX,sy:e.clientY,k:h.k,w:h.w,c,id:e.pointerId,b0:bearing(e,c),v0:h.k==='rikt'?mid(cqi):cqi?span(cqi):0,dx:h.vx-x,dy:h.vy-y,view,x0:h.w?.x,y0:h.w?.y,d0:h.k==='pos'?narmast(h.w)?.d??Infinity:0};svg.setPointerCapture(e.pointerId);draw()});
 svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)return;drag.moved=true}if(drag.k==='rikt'){turnOne(cqi,mod(drag.v0+mod(bearing(e,drag.c)-drag.b0+3200)-3200))}else if(drag.k==='gv'||drag.k==='gh'){const d=mod(bearing(e,drag.c)-drag.b0+3200)-3200;setSpan(cqi,drag.k,drag.v0+(drag.k==='gh'?d:-d))}else{const[x,y]=where(e);move(drag.k,x+drag.dx,y+drag.dy)}sync();later()});
-const drop=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;draw()};
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;draw();if(d.k==='pos'&&d.moved&&d.d0<=LANGT)langtkoll(d.w,()=>{d.w.x=d.x0;d.w.y=d.y0})};
 svg.addEventListener('pointerup',drop);svg.addEventListener('pointercancel',drop);
 // Långtryck: kopiera eller radera på Est, klistra in på tom yta
 let clip=null,removed=null,press=null,undotid=0;
@@ -632,14 +650,23 @@ function rename(w){menu.textContent='';const i=nameInput(w);i.setAttribute('aria
  menu.append(el('small',{textContent:`Namn på moment/vapen (${w.n})`}),i,ok);menu.hidden=false;
  menu.style.left=Math.max(8,(innerWidth-menu.getBoundingClientRect().width)/2)+'px';menu.style.top='calc(env(safe-area-inset-top,0px) + 12px)';
  i.focus({preventScroll:true});i.select()}
-function removeWeapon(w){const i=s.w.indexOf(w);if(i<0||w.last)return;removed={w,i};$('undo').textContent=`Ångra radering av ${nm(w)}`;s.w.splice(i,1);$('undo').hidden=false;clearTimeout(undotid);undotid=setTimeout(()=>{$('undo').hidden=true;removed=null},15000);changed()}
-$('undo').onclick=()=>{if(!removed)return;s.w.splice(removed.i,0,removed.w);cqi=removed.w;removed=null;$('undo').hidden=true;changed()};
-function pasteAt(x,y){const w={...clip,farg:ledigFarg(),last:false,namn:clip.namn?`${clip.namn} (kopia)`.slice(0,24):'',x:clamp(step(x,5),-20000,20000),y:clamp(step(y,5),-20000,20000)};s.w.push(w);cqi=w;changed()}
+function removeWeapon(w){const i=s.w.indexOf(w);if(i<0||w.last)return;removed={w,i,...platsminne([w])};$('undo').textContent=`Ångra radering av ${nm(w)}`;s.w.splice(i,1);$('undo').hidden=false;clearTimeout(undotid);undotid=setTimeout(()=>{$('undo').hidden=true;removed=null},15000);changed()}
+// platsen på marken sparas, eftersom kartans utgångspunkt kan hinna bytas innan man ångrar
+const platsminne=v=>({geo:JSON.stringify([s.geo,s.g.bas]),plats:v.map(w=>[w,vapenPlats(w)])});
+function platsater(m){if(kb.bild||m.geo===JSON.stringify([s.geo,s.g.bas]))return;m.plats.forEach(([w,q])=>{if(q)[w.x,w.y]=turn(...lageFor(s.geo,...q))})}
+// rensa alla: fråga först, och låt det gå att ångra en stund
+$('rensaalla').onclick=()=>{const n=s.w.length,l=s.w.filter(w=>w.last).length;if(!n)return;closeMenu();
+ $('rensatext').textContent=`${n===1?'Momentet':`Alla ${n} moment`} tas bort från kartan${l?`, även ${l===1?'det låsta':`de ${l} låsta`}`:''}. Sparade övningar påverkas inte.`;$('rensa').showModal();$('rensanej').focus()};
+$('rensanej').onclick=()=>$('rensa').close();
+$('rensaja').onclick=()=>{$('rensa').close();if(!s.w.length)return;slutaNytt();removed={alla:s.w,cqi,...platsminne(s.w)};s.w=[];cqi=null;if(zoom)$('zoom').click();
+ $('undo').textContent=`Ångra rensning av ${removed.alla.length} moment`;$('undo').hidden=false;clearTimeout(undotid);undotid=setTimeout(()=>{$('undo').hidden=true;removed=null},15000);changed()};
+$('undo').onclick=()=>{if(!removed)return;platsater(removed);if(removed.alla){s.w=[...removed.alla,...s.w];cqi=removed.cqi;removed=null;$('undo').hidden=true;passaom=true;changed();return}s.w.splice(removed.i,0,removed.w);cqi=removed.w;removed=null;$('undo').hidden=true;changed()};
+function pasteAt(x,y){const w={...clip,farg:ledigFarg(),last:false,namn:clip.namn?`${clip.namn} (kopia)`.slice(0,24):'',x:clamp(step(x,5),-MAXL,MAXL),y:clamp(step(y,5),-MAXL,MAXL)};s.w.push(w);cqi=w;changed();langtkoll(w,taBort(w))}
 function longPress(cx,cy,pos){if(visa)return;tryck=null;const h=near(cx,cy);
  if(drag){drag=null;draw()}
  if(h&&h.k==='pos'){const w=h.w||cqi;if(!w)return;cqi=w;draw();
   openMenu(cx,cy,`${nm(w)} – ${w.n}`,[['Byt namn',()=>rename(w)],['Kopiera riskområdet',()=>{clip={...w}}],[w.last?'Lås upp riskområdet':'Lås riskområdet',()=>{w.last=!w.last;draw()}],['Radera riskområdet',()=>removeWeapon(w),!!w.last,'del']])}
- else if(!h)openMenu(cx,cy,clip?`Kopierat: ${clip.namn||clip.n}`:'Inget kopierat än',[['Nytt vapen här',()=>nyttMoment('vapen',...pos)],['Nytt fordon här',()=>nyttMoment('fordon',...pos)],['Klistra in här',()=>pasteAt(...pos),!clip]])}
+ else if(!h)openMenu(cx,cy,clip?`Kopierat: ${clip.namn||clip.n}`:'Inget kopierat än',[['Nytt vapen här',()=>{nyttMoment('vapen',...pos);langtkoll(cqi,taBort(cqi))}],['Nytt fordon här',()=>{nyttMoment('fordon',...pos);langtkoll(cqi,taBort(cqi))}],['Klistra in här',()=>pasteAt(...pos),!clip]])}
 svg.addEventListener('pointerdown',e=>{cancelPress();if(e.button>0)return;const cx=e.clientX,cy=e.clientY,pos=where(e),h=near(cx,cy);
  if(h&&h.k!=='pos')return;
  press={x:cx,y:cy,t:setTimeout(()=>{press=null;longPress(cx,cy,pos)},550)}});
@@ -682,7 +709,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')helskarm(false)});
 $('ihopbtn').onclick=()=>{ihop=!ihop;vislage();draw()};
 const bildladda=src=>new Promise((ok,fel)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=fel;i.src=src});
 function radbryt(g,text,max){const ut=[];let r='';for(const o of text.split(' ')){const p=r?r+' '+o:o;if(r&&g.measureText(p).width>max){ut.push(r);r=o}else r=p}ut.push(r);return ut}
-async function osmbild(g,v,W,H){const c=latlon(v.x+v.w/2,v.y+v.h/2),z=Math.max(0,Math.min(s.lager==='flyg'?18:19,Math.ceil(zoomniva(c[0],v.w/W)-.5))),n=2**z;
+async function osmbild(g,v,W,H){const z=Math.max(0,Math.min(s.lager==='flyg'?18:19,Math.ceil(zoomniva(s.geo.lat,v.w/W)-.5))),n=2**z;
  const px=([lat,lon])=>{const r=lat*Math.PI/180;return[(lon+180)/360*n*256,(1-Math.asinh(Math.tan(r))/Math.PI)/2*n*256]};
  const o=px([s.geo.lat,s.geo.lon]),pm=n*256/(40075016.686*Math.cos(s.geo.lat*Math.PI/180)),x0=o[0]+v.x*pm,y0=o[1]+v.y*pm,x1=x0+v.w*pm,y1=y0+v.h*pm,kx=W/(x1-x0),ky=H/(y1-y0),jobb=[];
  g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
@@ -690,7 +717,7 @@ async function osmbild(g,v,W,H){const c=latlon(v.x+v.w/2,v.y+v.h/2),z=Math.max(0
   jobb.push(new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{g.drawImage(i,(tx*256-x0)*kx,(ty*256-y0)*ky,256*kx+1,256*ky+1);ok(true)};i.onerror=()=>ok(false);i.src=(s.lager==='flyg'?FLYG:ruta).replace('{z}',z).replace('{x}',((tx%n)+n)%n).replace('{y}',ty)}))}
  const fick=await Promise.all(jobb);g.restore();g.kartaSaknas=fick.some(x=>!x)}
 async function bild(){const d=visa&&s.ram&&s.ramc?RAM[s.ram]:null,mm=v=>Math.round(v/25.4*DPI),W=d?mm(d.mw):1600,H=d?mm(d.mh):1760,spar=[bred,pan,zoom,full,view,visnyckel];exporterar=true;passaom=true;bred=null;pan=[0,0];zoom=false;full=false;ramvy=d?ramrect():null;draw();
- const k=svg.cloneNode(true),view_={...view};const utanfor=d&&ramutanfor(view_);exporterar=false;ramvy=null;[bred,pan,zoom,full,view,visnyckel]=spar;tompan=[...pan];draw();k.querySelectorAll('image').forEach(i=>i.remove());k.querySelectorAll('text').forEach(t=>{if(t.textContent.startsWith('Skala ca'))t.textContent=d?'Skala 1:20 000':`Bredd ${fmt(view_.w)} m`});
+ const k=svg.cloneNode(true),view_={...view};const utanfor=d&&ramutanfor(view_);exporterar=false;ramvy=null;[bred,pan,zoom,full,view,visnyckel]=spar;tompan=[...pan];draw();k.querySelectorAll('image').forEach(i=>i.remove());k.querySelectorAll('text').forEach(t=>{if(t.textContent.startsWith('Skala ca'))t.textContent=d?'Skala 1:20 000':`Bredd ${fmt(Math.round(view_.w/latSkala(platsFor(s.geo,view_.x+view_.w/2,view_.y+view_.h/2)[0])))} m`});
  k.setAttribute('xmlns','http://www.w3.org/2000/svg');k.setAttribute('width',W);k.setAttribute('height',H);k.setAttribute('style','font-family:system-ui,sans-serif');
  const xml=new XMLSerializer().serializeToString(k).replace(/var\((--[a-z]+)\)/g,(m,v)=>LJUS[v]||'#000');
  const lager=await bildladda('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml));
@@ -747,9 +774,7 @@ $('pngbtn').onclick=async()=>{const knapp=$('pngbtn');knapp.disabled=true;
 const KBKEY=KEY+'karta',kb={bild:null,mode:null,pts:[],drag:null};
 try{kb.bild=JSON.parse(localStorage.getItem(KBKEY))}catch(e){}
 // OpenStreetMap under ritningen. x = öster och y = söder i meter från utgångspunkten
-const M_PER_GRAD=111320;
 if(!s.geo||!isFinite(s.geo.lat)||!isFinite(s.geo.lon))s.geo={lat:59.3293,lon:18.0686};
-const latlon=(x,y)=>[s.geo.lat-y/M_PER_GRAD,s.geo.lon+x/(M_PER_GRAD*Math.cos(s.geo.lat*Math.PI/180))];
 const ruta='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const karta=window.L?L.map('osm',{zoomControl:false,attributionControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,zoomSnap:0,zoomAnimation:false,fadeAnimation:false}):null;
 const FLYG='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',FLYGKALLA='Flygfoto: Esri, Vantor, Earthstar Geographics, GIS User Community';
@@ -781,7 +806,7 @@ $('map').addEventListener('pointerdown',e=>{if(!allaon||visa||e.button>0)return;
  alladrag={id:e.pointerId,x:e.clientX,y:e.clientY,v,k:v.w/$('map').clientWidth,start:s.w.filter(w=>!w.last).map(w=>[w,w.x||0,w.y||0])};$('map').setPointerCapture(e.pointerId)},true);
 let allako=0;
 $('map').addEventListener('pointermove',e=>{const d=alladrag;if(!d||e.pointerId!==d.id)return;e.stopImmediatePropagation();const[dx,dy]=turn((e.clientX-d.x)*d.k,(e.clientY-d.y)*d.k);
- for(const[w,x,y]of d.start){w.x=clamp(step(x+dx,5),-20000,20000);w.y=clamp(step(y+dy,5),-20000,20000)}
+ for(const[w,x,y]of d.start){w.x=clamp(step(x+dx,5),-MAXL,MAXL);w.y=clamp(step(y+dy,5),-MAXL,MAXL)}
  if(!allako)allako=requestAnimationFrame(()=>{allako=0;hallvy(d.v)})},true);
 ['pointerup','pointercancel'].forEach(n=>$('map').addEventListener(n,e=>{if(alladrag&&e.pointerId===alladrag.id){const v=alladrag.v;alladrag=null;hallvy(v)}},true));
 $('map').addEventListener('touchstart',e=>{if(allaon)e.preventDefault()},{passive:false});
@@ -842,8 +867,8 @@ svg.addEventListener('contextmenu',e=>{if(kb.mode){e.preventDefault();e.stopImme
 const MPX=.0254/96,BMIN=100,BMAX=2000000;
 const bredd=()=>svg.clientWidth||340;
 function smal(){return matchMedia('(max-width:600px)').matches}
-function skaltal(m){return Math.round(view.w/(bredd()*MPX)/100)*100}
-function skalvy(m){m.style.touchAction=bred||kb.mode?'none':'pan-y';const n=Math.round(view.w/(bredd()*MPX));
+function skaltal(m){return Math.round(view.w/vySkala()/(bredd()*MPX)/100)*100}
+function skalvy(m){m.style.touchAction=bred||kb.mode?'none':'pan-y';const n=Math.round(view.w/vySkala()/(bredd()*MPX));
  document.querySelectorAll('#skala button').forEach(b=>{const v=+b.dataset.n;b.setAttribute('aria-pressed',v?!!bred&&Math.abs(n-v)<v*.005:!bred)});
  $('fullallt').hidden=false;const r=$('zr');if(r!==document.activeElement)r.value=Math.round(1000*Math.log(BMAX/view.w)/Math.log(BMAX/BMIN))}
 // nyp med två fingrar för att zooma
@@ -866,7 +891,7 @@ svg.addEventListener('pointermove',e=>{if(!fingrar.has(e.pointerId))return;fingr
 ['touchstart','touchmove'].forEach(n=>svg.addEventListener(n,e=>{if(e.touches.length>1&&e.cancelable&&!kb.mode)e.preventDefault()},{passive:false}));
 ['pointerup','pointercancel'].forEach(n=>svg.addEventListener(n,e=>{if(!fingrar.delete(e.pointerId))return;if(nyp){e.stopImmediatePropagation();if(!fingrar.size)nyp=null}},true));
 $('fullallt').onclick=()=>{bred=null;pan=[0,0];passaom=true;draw()};
-document.querySelectorAll('#skala button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;bred=n?()=>bredd()*MPX*n:null;pan=[0,0];passaom=true;draw()});
+document.querySelectorAll('#skala button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;let k=1;bred=n?()=>bredd()*MPX*n*k:null;pan=[0,0];passaom=true;draw();if(n){k=vySkala();if(Math.abs(k-1)>.001){passaom=true;draw()}}});
 $('zr').oninput=e=>{const w=BMAX*Math.pow(BMIN/BMAX,e.target.value/1000),k=w/view.w;bred=()=>w;draw()};
 // med vald skala går det att dra i kartan för att flytta utsnittet
 svg.addEventListener('pointerdown',e=>{if(!bred&&!dator||pdrag||drag||e.button>0||near(e.clientX,e.clientY))return;pdrag={id:e.pointerId,x:e.clientX,y:e.clientY,p:[...pan],k:view.w/bredd()};svg.setPointerCapture(e.pointerId)});
@@ -921,9 +946,8 @@ function mgrsSatt(w,text){if(w.last)return'Området är låst.';const p=mgrsTolk
  const[sx,sy]=turn(w.x||0,w.y||0);
  if(!s.geo)s.geo=forankra(p[0],p[1],sx,sy);
  else{const[x,y]=turn(...lageFor(s.geo,p[0],p[1]));
-  if(Math.abs(x)<=20000&&Math.abs(y)<=20000){w.x=x;w.y=y}
-  else if(s.w.every(o=>o===w||Math.hypot((o.x||0)-(w.x||0),(o.y||0)-(w.y||0))<1))s.geo=forankra(p[0],p[1],sx,sy);
-  else return'Mer än 20 km från övriga moment. Kontrollera koordinaten.'}
+  if(s.w.every(o=>o===w)&&Math.hypot(x,y)>LANGT)s.geo=forankra(p[0],p[1],sx,sy);
+  else{const x0=w.x,y0=w.y;w.x=x;w.y=y;passaom=true;pan=[0,0];langtkoll(w,()=>{w.x=x0;w.y=y0},true);return''}}
  passaom=true;pan=[0,0];return''}
 function mgrsFalt(card,w,n){const l=el('label',{textContent:'Eldställning (MGRS)',className:'nm'}),i=el('input',{type:'text'}),fel=el('small',{className:'mgrsfel'});
  i.dataset.mgrs=n;i.placeholder='t.ex. 33VXF 1234 5678';i.autocomplete='off';i.spellcheck=false;i.setAttribute('autocapitalize','characters');i.setAttribute('enterkeyhint','done');fel.setAttribute('role','alert');
@@ -1088,8 +1112,8 @@ $('nyttavbryt').onclick=slutaNytt;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nytt)slutaNytt()});
 // lägger det nya momentet på en plats på marken. Ger ett felmeddelande om det inte går
 function nyttPa(typ,lat,lon){if(!s.w.length&&!kb.bild){s.geo={lat,lon};pan=[0,0];passaom=true;nyttMoment(typ,0,0);return''}
- const[x,y]=turn(...lageFor(s.geo,lat,lon));if(Math.abs(x)>20000||Math.abs(y)>20000)return'Mer än 20 km från övriga moment.';
- if(bred){const v={...view};nyttMoment(typ,x,y);hallvy(v)}else{pan=[0,0];passaom=true;nyttMoment(typ,x,y)}return''}
+ const[x,y]=turn(...lageFor(s.geo,lat,lon));if(Math.abs(x)>MAXL||Math.abs(y)>MAXL)return'Platsen ligger utanför kartans område.';
+ if(bred){const v={...view};nyttMoment(typ,x,y);hallvy(v)}else{pan=[0,0];passaom=true;nyttMoment(typ,x,y)}langtkoll(cqi,taBort(cqi),true);return''}
 const punkter=()=>{s.punkter=s.punkter||{};s.punkter.nal=s.punkter.nal||[];s.punkter.mat=s.punkter.mat||[];return s.punkter};
 const svglage=p=>lageFor(s.geo,p[0],p[1]);
 // avstånd och riktning från a till b, räknat i rutnätet och vid behov vridet till geografisk norr
@@ -1257,7 +1281,7 @@ function oppnaov(){if(!window.L)return false;if(!$('oversikt').hidden)return tru
 const stangov=()=>{$('oversikt').hidden=true;$('osmsvar').hidden=true;draw()};
 $('sverige').onclick=()=>{if(oppnaov())ov.fitBounds(SVERIGE)};
 $('ovstang').onclick=stangov;
-$('placera').onclick=()=>{const c=ovplats,[x,y]=varldsmitt();s.geo={lat:c.lat+y/M_PER_GRAD,lon:c.lng-x/(M_PER_GRAD*Math.cos(c.lat*Math.PI/180))};pan=[0,0];passaom=true;stangov()};
+$('placera').onclick=()=>{const c=ovplats,[x,y]=varldsmitt();s.geo=forankra(c.lat,c.lng,x,y);pan=[0,0];passaom=true;stangov()};
 const svarsrad=t=>{$('osmsvar').textContent='';$('osmsvar').append(el('p',{textContent:t}));$('osmsvar').hidden=false};
 async function sok(){const t=$('osmpos').value.trim();if(!t)return;
  if(/^-?\d+([.,]\d+)?\s*[,; ]\s*-?\d+([.,]\d+)?$/.test(t)){$('oversikt').hidden=true;$('osmsvar').hidden=true;osmga();return}
