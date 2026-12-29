@@ -125,7 +125,8 @@ body.visa #utr{display:none}
 #verktyg i{font-style:normal}
 @media(max-width:600px){#verktyg{right:46px;top:52px;gap:5px}#verktyg button{width:44px;font-size:18px}#verktyg button span{display:none}}
 body.visa #verktyg,body.visa #gpsruta{display:none}
-body:not(.visa) #addrad{display:flex;gap:8px;flex-wrap:wrap}#rensaalla{color:#b3261e;border-color:#b3261e;background:none}#rensaalla[hidden]{display:none}#rensa{max-width:360px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);color:var(--ink)}#rensa::backdrop{background:#0007}#rensa h2{margin:0 0 8px}#rensa p{margin:0 0 16px;line-height:1.4}#rensa div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rensa button{min-height:48px}#rensaja{background:#b3261e;color:#fff;border-color:#b3261e}
+body:not(.visa) #addrad{display:flex;gap:8px;flex-wrap:wrap}@media(min-width:601px){#visbar{flex-wrap:wrap!important;min-width:0;max-width:100%}#ramtips{flex:1 1 260px;min-width:0;white-space:normal}}
+#rensaalla{color:#b3261e;border-color:#b3261e;background:none}#rensaalla[hidden]{display:none}#rensa{max-width:360px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);color:var(--ink)}#rensa::backdrop{background:#0007}#rensa h2{margin:0 0 8px}#rensa p{margin:0 0 16px;line-height:1.4}#rensa div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rensa button{min-height:48px}#rensaja{background:#b3261e;color:#fff;border-color:#b3261e}
 #langt{max-width:360px;width:calc(100% - 32px);border:2px solid #b3261e;border-radius:14px;padding:18px;background:var(--card)}#langt::backdrop{background:#0007}#langt p{margin:0 0 16px;color:var(--red);font-size:17px;font-weight:700;line-height:1.35}#langt div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#langt button{min-height:48px}
 #gpsruta{position:absolute;left:8px;top:34px;z-index:4;width:max-content;max-width:calc(100% - 118px);background:#fffffff0;color:#1d2419;border:1px solid #1d241955;border-radius:10px;padding:6px 8px 8px 10px;box-shadow:0 2px 10px #0003;font-size:13px}#gpsruta[hidden],#gpsrad[hidden]{display:none}
 #gpsruta b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-user-select:all;user-select:all}#gpsruta .osaker{color:#b3261e;font-weight:600}
@@ -165,7 +166,7 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 <p id="kbtext" aria-live="polite" hidden></p>
 <div class="kb" id="kbmatt" hidden><input id="kbm" type="number" inputmode="numeric" min="1" placeholder="Avstånd i meter" aria-label="Avstånd mellan punkterna i meter"><button type="button" id="kbok">Klar</button></div>
 </div>
-<div class="kb" id="visbar"><button type="button" id="visbtn">Visningsläge</button><button type="button" id="fullbtn">Helskärm</button><button type="button" id="ihopbtn" aria-pressed="false" hidden>Slå ihop områden</button><button type="button" id="pngbtn" hidden>Spara som PNG</button><button type="button" id="pdfbtn" hidden>Spara som PDF</button><select id="ramval" aria-label="Utskriftsram" hidden><option value="">Ingen A4-ram</option><option value="st">A4 stående 1:20 000</option><option value="li">A4 liggande 1:20 000</option></select><p id="ramtips" hidden></p><button type="button" id="ovnbtn">Övningar</button></div>
+<div class="kb" id="visbar"><button type="button" id="visbtn">Visningsläge</button><button type="button" id="fullbtn">Helskärm</button><button type="button" id="ihopbtn" aria-pressed="false" hidden>Slå ihop områden</button><button type="button" id="pngbtn" hidden>Spara som PNG</button><button type="button" id="pdfbtn" hidden>Spara som PDF</button><select id="ramval" aria-label="Utskriftsram" hidden><option value="">Ingen A4-ram</option><option value="st">A4 stående 1:20 000</option><option value="li">A4 liggande 1:20 000</option></select><button type="button" id="ohbtn" aria-pressed="false" hidden>OH-film (utan karta)</button><p id="ramtips" hidden></p><button type="button" id="ovnbtn">Övningar</button></div>
 <div id="bildut" hidden><p>Håll in på bilden för att spara eller dela den.</p><img id="bildimg" alt="Exporterad bild av riskområdet"></div>
 <div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p id="ovtips" aria-live="polite"></p><button type="button" id="ovvapen" hidden>Nytt vapen här</button><button type="button" id="ovfordon" hidden>Nytt fordon här</button><button type="button" id="placera" hidden>Flytta övningen hit</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><div id="nyttrad" hidden><div role="status"><span id="nytttext"></span><button type="button" id="nyttavbryt">Avbryt</button></div></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vgps" aria-pressed="false" aria-label="Min position" title="Min position"><i>◎</i> <span>Min pos.</span></button><button type="button" id="vrut" class="vk" aria-pressed="false" aria-label="MGRS-rutnät" title="MGRS-rutnät"><i>▦</i> <span>Rutnät</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="gpsruta" hidden><span id="gpsinfo" role="status"></span><b id="gpsmgrs"></b><div id="gpsrad"><button type="button" id="gpskopia">Kopiera MGRS</button><button type="button" id="gpsmitt">Centrera</button><button type="button" id="gpsvapen">＋ Vapen här</button><button type="button" id="gpsfordon">＋ Fordon här</button><button type="button" id="gpssatt" hidden>Sätt ut här</button></div></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
 <p style="font-size:13px;margin:6px 0">Håll in på ett vapens punkt i kartan för att byta namn, kopiera, låsa eller radera. Håll in på en tom yta för att lägga till ett moment där eller klistra in. Med vald skala kan du dra i kartan för att flytta utsnittet; skalan på skärmen är ungefärlig.</p>
@@ -296,6 +297,7 @@ const narmast=w=>s.w.filter(o=>o!==w).map(o=>({o,d:avstand(w,o)})).sort((a,b)=>a
 function langtkoll(w,angra,visaDet){const q=narmast(w);if(!q||q.d<=LANGT)return;const fore=bred;if(visaDet)visaMoment(w);
  $('langttext').textContent=`${nm(w)} ligger ${q.d<1e5?(Math.round(q.d/100)/10).toLocaleString('sv-SE'):fmt(Math.round(q.d/1000))} km från närmaste moment (${nm(q.o)}). Kontrollera att platsen stämmer.`;
  $('langtangra').onclick=()=>{$('langt').close();angra();if(visaDet){bred=fore;pan=[0,0];passaom=true}build();draw()};if(!$('langt').open)$('langt').showModal()}
+const forNara=(w,o)=>`${nm(w)}: målet är för nära. Närmaste mål (Amin) står på ${fmt(w.amin)} m men måste stå minst ${fmt(o.f+o.k)} m bort: ${fmt(o.f)} m för träffar hitom målet (f)${o.k?` + ${fmt(o.k)} m för splitter (k)`:''}.`;
 const taBort=w=>()=>{const i=s.w.indexOf(w);if(i>=0)s.w.splice(i,1);if(cqi===w)cqi=s.w[s.w.length-1]||null};
 function visaMoment(w){cqi=w;draw();const l=lines2.find(l=>l.o.w===w),[x,y]=turn(w.x||0,w.y||0),b=Math.max(2000,2.3*(l?l.o.h:1000)*momSkala(w)*Math.max(1,view.w/view.h));bred=()=>b;draw();pan=[pan[0]+x-view.x-view.w/2,pan[1]+y-view.y-view.h/2];draw()}
 $('langtok').onclick=()=>$('langt').close();
@@ -383,9 +385,12 @@ function inside([x,y],p){let c=false,d=1e9;for(let i=0,j=p.length-1;i<p.length;j
 function stortext(map){map.querySelectorAll('text').forEach(t=>{const fs=parseFloat(t.style.fontSize);if(!(fs>2000))return;const k=fs/100,x=+t.getAttribute('x'),y=+t.getAttribute('y');
  t.style.fontSize='100px';if(t.style.strokeWidth)t.style.strokeWidth=parseFloat(t.style.strokeWidth)/k;t.setAttribute('transform',`translate(${x} ${y}) scale(${k}) translate(${-x} ${-y}) ${t.getAttribute('transform')||''}`)})}
 // A4-ramen i visningsläget: pappersmått och kartans mått på pappret i mm
-const RAM={st:{pw:210,ph:297,mw:190,mh:237},li:{pw:297,ph:210,mw:277,mh:150}},RAMSKALA=20000,DPI=200;
+// kartan fyller A4-sidan i samma proportioner som pappret (1:1,414), med 7–10 mm marginal. Texten ligger i ett hörn, och det som inte ryms på sida 2
+const RAM={st:{pw:210,ph:297,mw:196,mh:277},li:{pw:297,ph:210,mw:277,mh:196}},RAMSKALA=20000,DPI=200;
 let ramP=[],ramvy=null,rdrag=null;
-function ramrect(){const d=RAM[s.ram],k=latSkala(s.ramc[0]),w=d.mw*RAMSKALA/1000*k,h=d.mh*RAMSKALA/1000*k,[x,y]=lageFor(s.geo,...s.ramc);return{x:x-w/2,y:y-h/2,w,h}}
+// jordens form ger 0,2 % skillnad mot kartprojektionens klot. Det rättas här så att utskriften passar en tryckt karta
+const jordform=lat=>{const e=.00669438,q=Math.sin(lat*Math.PI/180);return kb.bild?1:Math.sqrt(1-e)/(1-e*q*q)};
+function ramrect(){const d=RAM[s.ram],k=latSkala(s.ramc[0])/jordform(s.ramc[0]),w=d.mw*RAMSKALA/1000*k,h=d.mh*RAMSKALA/1000*k,[x,y]=lageFor(s.geo,...s.ramc);return{x:x-w/2,y:y-h/2,w,h}}
 const ramutanfor=q=>ramP.some(([x,y])=>x<q.x||x>q.x+q.w||y<q.y||y>q.y+q.h);
 function ritaRam(map,make,px){const tips=$('ramtips');tips.hidden=!(visa&&s.ram&&s.ramc);if(tips.hidden||exporterar)return;
  const q=ramrect(),r=`M${q.x} ${q.y}h${q.w}v${q.h}h${-q.w}z`,ute=ramutanfor(q),B=1e6;
@@ -468,14 +473,13 @@ function draw(){queueMicrotask(nordvisa);
   if(DB[w.n].fordon&&w.gang)warn.push(`${nm(w)}: under gång. Riskområdet gäller bara den ritade eldställningen, inte körsträckan.`);
   if(arLuft(w)&&(AM40[w.am].cD||w.am.includes('slpprj'))){warn.push(`${nm(w)}: underkalibrig ammunition räknas inte mot luftmål i appen. Välj annan ammunition.`);return}
   const o=calc(w);
-  if(DB[w.n].strf&&!o.luft&&w.amin<o.f+o.k)warn.push(`${nm(w)}: Amin ${fmt(w.amin)} m är för kort. Kortaste skjutavstånd är f + k = ${fmt(o.f+o.k)} m.`);
+  if(DB[w.n].strf&&!o.luft&&w.amin<o.f+o.k)warn.push(forNara(w,o));
   if(w.amax>o.D){warn.push(nm(w)+': Amax är längre än Dmax.');return}
   list.push({w,n:n+1,...lage(w),col:farg(w),...o});
-  if(w.amin<w.f+o.k&&!o.pv&&!DB[w.n].strf)warn.push(nm(w)+': Amin är kortare än f + k.');
-  if(o.sharp&&w.amin<o.f+o.k)warn.push(`${nm(w)}: Amin ${fmt(w.amin)} m är för kort. Kortaste skjutavstånd är f + k = ${fmt(o.f+o.k)} m.`);
-  if(o.pv&&!o.sharp&&w.amin<o.k)warn.push(nm(w)+': kortaste skjutavstånd är k = 50 m.');
-  if(w.am.startsWith('12,7')&&w.amin<150)warn.push(nm(w)+': minst 150 m mot hårda mål.');
-  else if(!o.pv&&!DB[w.n].strf&&w.amin<50)warn.push(nm(w)+': minst 50 m mot hårda mål av stål.')});
+  if(w.amin<o.f+o.k&&!o.pv&&!o.sharp&&!DB[w.n].strf)warn.push(forNara(w,o));
+  if(o.sharp&&w.amin<o.f+o.k)warn.push(forNara(w,o));
+  if(o.pv&&!o.sharp&&w.amin<o.k)warn.push(`${nm(w)}: målet är för nära. Närmaste mål (Amin) står på ${fmt(w.amin)} m men måste stå minst ${fmt(o.k)} m bort, på grund av splitter (k).`);
+  });
   for(const a of list)for(const b of list){if(a===b||(a.ox===b.ox&&a.oy===b.oy))continue;const poly=outline(a),sp=a.splint;
   if([-b.w.front/2,0,b.w.front/2].some(d=>{const p=inv(a,tr(b,[d,0]));return inside(p,poly)||sp&&inside(p,sp)||a.pv&&pvZoner(a).some(z=>inside(p,z))}))warn.push(`${nm(b.w)}: eldställningen ligger inom riskområdet för ${nm(a.w)}.`)}
  document.querySelectorAll('[data-lim]').forEach(i=>{const w=s.w[parseInt(i.dataset.lim,10)];if(w&&i!==document.activeElement)i.value=Math.round(w[i.dataset.lim.slice(-2)])});
@@ -602,10 +606,9 @@ function draw(){queueMicrotask(nordvisa);
    ['l · efter Amax',`${fmt(o.l)} m`],['V · vinkel',`${o.V} mils`],['Ys · studshöjd',`${fmt(o.Y)} m`],['Dmax',`${fmt(o.D)} m`]]).forEach(([t,v,stor])=>{const d=el('div',{className:stor?'stor':''});d.append(el('dt',{textContent:t}),el('dd',{textContent:v}));dl.append(d)});
   kort.append(utrDel(o));res.append(kort)});
  if(list.some(o=>o.sharp))$('warn').append(el('li',{textContent:'Skarp ammunition och rökgranat: splitterzonen är appens tolkning av SäkR och är inte kontrollerad mot figurerna. Använd den inte som underlag för skarp skjutning utan egen konstruktion enligt SäkR.',style:'color:var(--red);font-weight:700'}));
- if(list.some(o=>/ksp 94/i.test(o.w.n)))$('warn').append(el('li',{textContent:'Ksp 94: alla inom 1 meter ska bära skyddsglasögon (SäkR Fo/Strf).'}));
  if(list.some(o=>DB[o.w.n].fordon&&!DB[o.w.n].strf))$('warn').append(el('li',{textContent:'Fordonskulspruta: 7,62-värden ur SäkR Ehv/Pv.'+(list.some(o=>DB[o.w.n].ytter)?' Ytterkulspruta under gång räknas med 400/600 mils och Amax = Dmax.':''),style:'color:var(--red);font-weight:700'}));
  if(list.some(o=>o.luft))$('warn').append(el('li',{textContent:'Luftmål: provversion. Sektorn visar hela riskområdet, inte det rörliga inre området. Zonen vid pjäsplatsen är appens tolkning. Kontrollera att ammunitionen får användas mot luftmål.',style:'color:var(--red);font-weight:700'}));
- if(list.some(o=>DB[o.w.n].strf&&!o.luft))$('warn').append(el('li',{textContent:'Fordonskanon: provversion, inte kontrollerad mot räkneexempel. Räknad med Dmax (inte D20) och utan spetsanslagsrör, utom slsgr 95. Mynningsvinkelns utsträckning och zonen vid hårt mål är appens tolkning. Sandåsar, vägbankar och banhöjd ingår inte.',style:'color:var(--red);font-weight:700'}));
+ if(list.some(o=>DB[o.w.n].strf&&!o.luft))$('warn').append(el('li',{textContent:'Fordonskanon: provversion, avstånden är kontrollerade mot två räkneexempel i SäkR men inte figuren. Räknad med Dmax (inte D20) och utan spetsanslagsrör, utom slsgr 95. Mynningsvinkelns utsträckning och zonen vid hårt mål är appens tolkning. Banhöjd ingår inte.',style:'color:var(--red);font-weight:700'}));
  if(list.some(o=>o.pv))$('warn').append(el('li',{textContent:'Pv-vapen: riskområde bakåt u = 70 m. Ingen får stå i tryckzonen.'}))}
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const step=(v,n)=>Math.round(v/n)*n;
@@ -707,7 +710,7 @@ let tryck=null;
 svg.addEventListener('pointerdown',e=>{tryck=!visa&&!tom&&!kb.mode&&menu.hidden&&e.button<=0&&!near(e.clientX,e.clientY)?{x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
 svg.addEventListener('pointerup',e=>{const t=tryck;tryck=null;if(t&&Date.now()-t.t<500&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8){tom=true;draw()}});
 // visningsläge och bildexport
-function vislage(){document.body.classList.toggle('visa',visa);$('visbtn').textContent=visa?'Avsluta visningsläget':'Visningsläge';$('ihopbtn').hidden=$('pngbtn').hidden=$('pdfbtn').hidden=$('ramval').hidden=!visa;if(!visa)$('ramtips').hidden=true;$('ihopbtn').setAttribute('aria-pressed',ihop);$('bildut').hidden=true}
+function vislage(){document.body.classList.toggle('visa',visa);$('visbtn').textContent=visa?'Avsluta visningsläget':'Visningsläge';$('ihopbtn').hidden=$('pngbtn').hidden=$('pdfbtn').hidden=$('ramval').hidden=!visa;$('ohbtn').hidden=!visa||!s.ram;$('ohbtn').setAttribute('aria-pressed',!!s.oh);if(!visa)$('ramtips').hidden=true;$('ihopbtn').setAttribute('aria-pressed',ihop);$('bildut').hidden=true}
 $('visbtn').onclick=()=>{visa=!visa;closeMenu();if(visa){kb.mode=null;kb.pts=[];kbui();zoom=false;$('zoom').textContent='Zooma in på skjutområdet';$('zoom').setAttribute('aria-pressed',false);bred=null;pan=[0,0]}vislage();draw()};
 let full=false;
 function helskarm(on){if(full===on)return;full=on;closeMenu();document.body.classList.toggle('full',on);
@@ -727,14 +730,26 @@ async function osmbild(g,v,W,H){const z=Math.max(0,Math.min(s.lager==='flyg'?18:
  for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++){if(ty<0||ty>=n)continue;
   jobb.push(new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{g.drawImage(i,(tx*256-x0)*kx,(ty*256-y0)*ky,256*kx+1,256*ky+1);ok(true)};i.onerror=()=>ok(false);i.src=(s.lager==='flyg'?FLYG:ruta).replace('{z}',z).replace('{x}',((tx%n)+n)%n).replace('{y}',ty)}))}
  const fick=await Promise.all(jobb);g.restore();g.kartaSaknas=fick.some(x=>!x)}
+// ett kryss per hörn på närmaste hela kilometerkorsning som inte ligger under text. Armarna följer rutnätet
+function koordinatkryss(g,v,W,H,upptaget){const m=W/v.w,pt=(E,N,z)=>{const[x,y]=lageFor(s.geo,...UTM.bak(E,N,z));return[(x-v.x)*m,(y-v.y)*m]},valda=[],arm=47,kand=[];
+ const zoner=new Set(),lim=new Map();for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const[la,lo]=platsFor(s.geo,v.x+v.w*i/8,v.y+v.h*j/8),z=mgrsZon(la,lo),[E,N]=UTM.fram(la,lo,z),q=lim.get(z)||[E,E,N,N];zoner.add(z);lim.set(z,[Math.min(q[0],E),Math.max(q[1],E),Math.min(q[2],N),Math.max(q[3],N)])}
+ for(const z of zoner){const[a,b,c,d]=lim.get(z);for(let E=Math.floor(a/1000)*1000;E<=b+1000;E+=1000)for(let N=Math.floor(c/1000)*1000;N<=d+1000;N+=1000){const ll=UTM.bak(E,N,z);if(mgrsZon(...ll)!==z)continue;const[x,y]=pt(E,N,z);
+  if(x<arm+8||y<arm+34||x>W-arm-8||y>H-arm-8||upptaget.some(([X,Y,w,h])=>x>X-arm-10&&x<X+w+arm+10&&y>Y-arm-10&&y<Y+h+arm+36))continue;kand.push({x,y,E,N,z,ll})}}
+ for(const[cx,cy]of[[0,0],[W,0],[0,H],[W,H]]){const q=kand.filter(k=>!valda.includes(k)).sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy))[0];if(q)valda.push(q)}
+ for(const q of valda){const o=pt(q.E+100,q.N,q.z),u=pt(q.E,q.N+100,q.z),riktn=([a,b])=>{const l=Math.hypot(a-q.x,b-q.y);return[(a-q.x)/l*arm,(b-q.y)/l*arm]},A=riktn(o),B=riktn(u);
+  for(const[f,b]of[['#fff',7],['#000',2]]){g.strokeStyle=f;g.lineWidth=b;g.beginPath();for(const[a,c]of[A,B]){g.moveTo(q.x-a,q.y-c);g.lineTo(q.x+a,q.y+c)}g.stroke()}
+  const e=mgrsDelar(...UTM.bak(q.E+1,q.N+1,q.z)),t=`${e.zon}${e.band}${e.ruta} ${String(Math.round(q.E/1000)%100).padStart(2,'0')} ${String(Math.round(q.N/1000)%100).padStart(2,'0')}`;
+  g.font='bold 24px system-ui,sans-serif';const w=g.measureText(t).width,tx=q.x+10+w>W-6?q.x-10-w:q.x+10;g.lineJoin='round';g.strokeStyle='#fff';g.lineWidth=6;g.strokeText(t,tx,q.y-12);g.fillStyle='#000';g.fillText(t,tx,q.y-12)}
+ return valda}
 async function bild(){const d=visa&&s.ram&&s.ramc?RAM[s.ram]:null,mm=v=>Math.round(v/25.4*DPI),W=d?mm(d.mw):1600,H=d?mm(d.mh):1760,spar=[bred,pan,zoom,full,view,visnyckel];exporterar=true;passaom=true;bred=null;pan=[0,0];zoom=false;full=false;ramvy=d?ramrect():null;draw();
  const k=svg.cloneNode(true),view_={...view};const utanfor=d&&ramutanfor(view_);exporterar=false;ramvy=null;[bred,pan,zoom,full,view,visnyckel]=spar;tompan=[...pan];draw();k.querySelectorAll('image').forEach(i=>i.remove());k.querySelectorAll('text').forEach(t=>{if(t.textContent.startsWith('Skala ca'))t.textContent=d?'Skala 1:20 000':`Bredd ${fmt(Math.round(view_.w/latSkala(platsFor(s.geo,view_.x+view_.w/2,view_.y+view_.h/2)[0])))} m`});
  k.setAttribute('xmlns','http://www.w3.org/2000/svg');k.setAttribute('width',W);k.setAttribute('height',H);k.setAttribute('style','font-family:system-ui,sans-serif');
  const xml=new XMLSerializer().serializeToString(k).replace(/var\((--[a-z]+)\)/g,(m,v)=>LJUS[v]||'#000');
  const lager=await bildladda('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml));
- const rader=[],c=el('canvas'),g=c.getContext('2d'),PW=d?mm(d.pw):W,PH=d?mm(d.ph):0,M=d?mm(10):0,fs=d?22:30,rh=d?30:42;c.width=PW;
- const lagg=(t,stil='',farg='#1d2419')=>{g.font=`${stil} ${fs}px system-ui,sans-serif`;radbryt(g,t,d?PW-2*M:W-80).forEach(r=>rader.push([r,stil,farg]))};
+ const ratext=[],bryt=b=>ratext.flatMap(([t,stil,farg])=>{g.font=`${stil} ${fs}px system-ui,sans-serif`;return radbryt(g,t,b).map(r=>[r,stil,farg])});let rader=[];const c=el('canvas'),g=c.getContext('2d'),PW=d?mm(d.pw):W,PH=d?mm(d.ph):0,M=d?mm(10):0,MX=d?mm((d.pw-d.mw)/2):0,MY=d?mm((d.ph-d.mh)/2):0,fs=d?20:30,rh=d?27:42;c.width=PW;
+ const lagg=(t,stil='',farg='#1d2419')=>{g.font=`${stil} ${fs}px system-ui,sans-serif`;if(d)ratext.push([t,stil,farg]);else radbryt(g,t,W-80).forEach(r=>rader.push([r,stil,farg]))};
  lagg(`Riskområde ${new Date().toLocaleDateString('sv-SE')}${ihop?' – sammanslaget':''}`,'bold');
+ if(d&&s.oh)lagg('OH-film: lägg de fyra kryssen på samma kilometerkorsningar i kartans rutnät. Kartan ska ha skala 1:20 000.','bold');
  if(d)lagg('Skala 1:20 000 vid utskrift på A4 i verklig storlek (100 %). Geografisk norr uppåt. 5 cm på pappret = 1 000 m.');
  if(utanfor)lagg('OFULLSTÄNDIG BILD. Delar av riskområdet ligger utanför utskriftsramen.','bold','#b3261e');
  if(ejritade.length)lagg(`OFULLSTÄNDIG BILD. Ej ritat: ${ejritade.map(nm).join(', ')}.`,'bold','#b3261e');
@@ -742,18 +757,25 @@ async function bild(){const d=visa&&s.ram&&s.ramc?RAM[s.ram]:null,mm=v=>Math.rou
  $('warn').querySelectorAll('li').forEach(li=>lagg('VARNING: '+li.textContent,'bold','#b3261e'));
  lagg(`Skjutgränser i mils räknade från ${s.nord==='geo'?'geografisk norr':'kartnorr (rutnätsnorr)'}.`);
  lagg('Planeringsunderlag. Behörig personal ska kontrollräkna innan skarp skjutning.'+(d?'':' Bilden är inte i fast skala, använd skalstocken.'));
- // med ram: en hel A4-sida. Text som inte ryms under kartan går till nya sidor, inget utelämnas
- const forsta=d?Math.max(0,Math.floor((PH-2*M-H-12)/rh)):rader.length,perSida=d?Math.floor((PH-2*M)/rh):0;
- c.height=d?PH:H+40+rader.length*42;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.save();g.translate(M,M);
- if(!kb.bild)await osmbild(g,view_,W,H);
- if(kb.bild){const i=await bildladda(kb.bild.src),m=W/view_.w,b=kb.bild;g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.globalAlpha=.9;g.drawImage(i,(b.x-view_.x)*m,(b.y-view_.y)*m,b.w*b.mpp*m,b.h*b.mpp*m);g.restore()}
+ // med ram: kartan på en hel A4-sida med texten i ett hörn. Det som inte ryms fortsätter på nästa sida, inget utelämnas
+ const maxrad=d?Math.floor(H*.46/rh):0;let forsta=rader.length;const perSida=d?Math.floor((PH-2*M)/rh):0;
+ c.height=d?PH:H+40+rader.length*42;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.save();g.translate(MX,MY);
+ const film=d&&s.oh;if(!kb.bild&&!film)await osmbild(g,view_,W,H);
+ if(kb.bild&&!film){const i=await bildladda(kb.bild.src),m=W/view_.w,b=kb.bild;g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.globalAlpha=.9;g.drawImage(i,(b.x-view_.x)*m,(b.y-view_.y)*m,b.w*b.mpp*m,b.h*b.mpp*m);g.restore()}
  const saknas=g.kartaSaknas;g.drawImage(lager,0,0,W,H);
- if(!kb.bild){const t=saknas?'Delar av kartan kunde inte hämtas':s.lager==='flyg'?FLYGKALLA:'© OpenStreetMap contributors';g.font='24px system-ui,sans-serif';const tb=g.measureText(t).width;g.fillStyle='#fffd';g.fillRect(W-tb-20,H-38,tb+18,36);g.fillStyle='#1d2419';g.fillText(t,W-tb-11,H-12)}g.strokeStyle='#c7ccbc';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);
- g.restore();
+ if(!kb.bild&&!film){const t=saknas?'Delar av kartan kunde inte hämtas':s.lager==='flyg'?FLYGKALLA:'© OpenStreetMap contributors';g.font='24px system-ui,sans-serif';const tb=g.measureText(t).width;g.fillStyle='#fffd';g.fillRect(W-tb-20,H-38,tb+18,36);g.fillStyle='#1d2419';g.fillText(t,W-tb-11,H-12)}g.strokeStyle='#c7ccbc';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);
  const skriv=(g,lista,x,y)=>lista.forEach(([t,stil,farg],n)=>{g.font=`${stil} ${fs}px system-ui,sans-serif`;g.fillStyle=farg;g.fillText(t,x,y+n*rh)});
+ if(d){// den bredd och det hörn där rutan skymmer minst av riskområdet
+  const prov=el('canvas',{width:W>>2,height:H>>2}),pg=prov.getContext('2d',{willReadFrequently:true});pg.drawImage(lager,0,0,W>>2,H>>2);let q=null;
+  for(const bredd of[98,80,66,125,160]){const bw=Math.min(mm(bredd),W-24),alla=bryt(bw-32),n=alla.length<=maxrad?alla.length:maxrad-2,bh=(n+(n<alla.length?1:0)+1)*rh+18;
+   for(const[x,y]of[[W-12-bw,H-64-bh],[12,H-100-bh],[W-12-bw,126],[12,72]]){const a=pg.getImageData(x>>2,y>>2,bw>>2,bh>>2).data;let v=0;for(let i=3;i<a.length;i+=4)v+=a[i];v/=255;const poang=v+(n<alla.length?400:0);if(!q||poang<q.poang*.9-1)q={x,y,v,poang,bw,alla,n}}}
+  rader=q.alla;forsta=q.n;const lista=rader.slice(0,forsta);if(forsta<rader.length)lista.push(['Fortsätter på sida 2.','bold','#b3261e']);
+  if(q.v>25)lista.push(['Rutan täcker en del av riskområdet. Flytta ramen.','bold','#b3261e']);const bw=q.bw,bh=lista.length*rh+18;
+  g.fillStyle='#fff';g.globalAlpha=.95;g.fillRect(q.x,q.y,bw,bh);g.globalAlpha=1;g.strokeStyle='#1d2419';g.lineWidth=2;g.strokeRect(q.x,q.y,bw,bh);skriv(g,lista,q.x+16,q.y+fs+10);
+  if(!kb.bild)koordinatkryss(g,view_,W,H,[[q.x,q.y,bw,bh],[0,0,360,64],[W-110,0,110,120],[0,H-100,300,100],[W-430,H-56,430,56]])}
+ g.restore();
  if(!d){skriv(g,rader,40,H+56);return{sidor:[c]}}
- skriv(g,rader.slice(0,forsta),M,M+H+12+fs);
- const sidor=[c];for(let i=forsta;i<rader.length;i+=perSida){const e=el('canvas',{width:PW,height:PH}),h=e.getContext('2d');h.fillStyle='#fff';h.fillRect(0,0,PW,PH);skriv(h,rader.slice(i,i+perSida),M,M+fs);sidor.push(e)}
+ const sidor=[c];for(let i=forsta;i<rader.length;i+=perSida){const e=el('canvas',{width:PW,height:PH}),h=e.getContext('2d');h.fillStyle='#fff';h.fillRect(0,0,PW,PH);skriv(h,rader.slice(i,i+perSida),M,M+fs);e.anvand=Math.min(PH,2*M+rader.slice(i,i+perSida).length*rh);sidor.push(e)}
  return{sidor,d}}
 // en enkel PDF: en A4-sida per bild. Med ram hamnar bilden i exakt storlek
 function pdfAv({sidor,d}){const pt=v=>+(v*72/25.4).toFixed(3),delar=[],pos=[];let n=0;
@@ -771,7 +793,7 @@ function pdfAv({sidor,d}){const pt=v=>+(v*72/25.4).toFixed(3),delar=[],pos=[];le
  const antal=3+sidor.length*3,xref=n;ut(`xref\n0 ${antal}\n0000000000 65535 f \n`);for(let i=1;i<antal;i++)ut(String(pos[i]).padStart(10,'0')+' 00000 n \n');
  ut(`trailer\n<</Size ${antal}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);return new Blob(delar,{type:'application/pdf'})}
 // flera sidor blir en lång bild
-function enBild(sidor){if(sidor.length===1)return sidor[0];const c=el('canvas',{width:sidor[0].width,height:sidor.reduce((a,e)=>a+e.height,0)}),g=c.getContext('2d');let y=0;for(const e of sidor){g.drawImage(e,0,y);y+=e.height}return c}
+function enBild(sidor){if(sidor.length===1)return sidor[0];const c=el('canvas',{width:sidor[0].width,height:sidor.reduce((a,e)=>a+(e.anvand||e.height),0)}),g=c.getContext('2d');let y=0;for(const e of sidor){const h=e.anvand||e.height;g.drawImage(e,0,0,e.width,h,0,y,e.width,h);y+=h}return c}
 const nedladdning=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 $('pngbtn').onclick=async()=>{const knapp=$('pngbtn');knapp.disabled=true;
  try{const c=enBild((await bild()).sidor),blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
@@ -1214,7 +1236,8 @@ $('pdfbtn').onclick=async()=>{const knapp=$('pdfbtn');knapp.disabled=true;
 // zooma så att hela ramen syns, med lite kart runt om
 function ramin(){const q=ramrect(),kvot=view.h/view.w||1.1,b=Math.max(q.w*1.2,q.h*1.15/kvot);bred=()=>b;draw();pan=[pan[0]+q.x+q.w/2-view.x-view.w/2,pan[1]+q.y+q.h/2-view.y-view.h/2];draw()}
 $('ramval').value=s.ram||'';
-$('ramval').onchange=()=>{const fore=s.ram;s.ram=$('ramval').value||null;
+$('ohbtn').onclick=()=>{s.oh=!s.oh;vislage();draw()};
+$('ramval').onchange=()=>{const fore=s.ram;s.ram=$('ramval').value||null;$('ohbtn').hidden=!s.ram;
  if(!s.ram){bred=null;pan=[0,0];draw();return}
  // första gången läggs ramen mitt över riskområdena; vid byte mellan stående och liggande ligger mitten kvar
  if(!fore){const x=ramP.length?ramP.map(p=>p[0]):[view.x+view.w/2],y=ramP.length?ramP.map(p=>p[1]):[view.y+view.h/2];s.ramc=platsFor(s.geo,(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2)}
