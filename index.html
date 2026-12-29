@@ -787,7 +787,10 @@ function osmfoljer(){const d=$('osm'),m=$('map'),b=m.clientWidth,h=m.clientHeigh
  Object.assign(d.style,{left:vx+'px',top:oy+'px',width:b+'px',height:h+'px',display:kb.bild?'none':''});
  const k=$('osmkalla').style;k.display=kb.bild?'none':'';k.right=(rf.right-rm.right)+'px';k.bottom=(rf.bottom-rm.bottom)+'px';
  if(!karta||kb.bild||!b)return;const ny=b+'x'+h;if(ny!==osmstorlek){osmstorlek=ny;karta.invalidateSize({animate:false})}
- const mpp=view.w/b,z=zoomniva(s.geo.lat,mpp),o=karta.project([s.geo.lat,s.geo.lon],z);karta.setView(karta.unproject(o.add([(view.x+view.w/2)/mpp,(view.y+view.h/2)/mpp]),z),z,{animate:false})}
+ const mpp=view.w/b,z=zoomniva(s.geo.lat,mpp),o=karta.project([s.geo.lat,s.geo.lon],z);const mitten=karta.unproject(o.add([(view.x+view.w/2)/mpp,(view.y+view.h/2)/mpp]),z);
+ // setView tömmer kartan vid varje ny zoomnivå. Flytta som vid ett nyp i stället, så ligger de gamla rutorna kvar tills de nya har kommit
+ if(karta._loaded&&karta._move&&Math.abs(z-karta.getZoom())>1e-9){karta._moveStart(true,false);karta._move(mitten,z,{pinch:true,round:false});karta._moveEnd(true)}
+ else karta.setView(mitten,z,{animate:false})}
 const osmsag=t=>{$('osmtext').textContent=t;$('osmtext').hidden=!t};
 function osmga(){const t=$('osmpos').value.trim(),m=t.match(/(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)$/),lat=m&&+m[1].replace(',','.'),lon=m&&+m[2].replace(',','.');
  if(!m||Math.abs(lat)>85||Math.abs(lon)>180){osmsag('Skriv latitud och longitud i decimalgrader, till exempel 59.3293, 18.0686.');return}
