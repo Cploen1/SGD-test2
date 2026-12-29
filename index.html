@@ -124,7 +124,14 @@ body.visa #utr{display:none}
 #oversikt:not([hidden])~#verktyg{z-index:1002;top:8px;right:48px}#oversikt:not([hidden])~#verktyg span{display:inline}#oversikt:not([hidden])~#verktyg button{width:100px;font-size:13px}#oversikt:not([hidden])~#verktyg .vk{display:none}
 #verktyg i{font-style:normal}
 @media(max-width:600px){#verktyg{right:46px;top:52px;gap:5px}#verktyg button{width:44px;font-size:18px}#verktyg button span{display:none}}
-body.visa #verktyg{display:none}
+body.visa #verktyg,body.visa #gpsruta{display:none}
+#gpsruta{position:absolute;left:8px;top:34px;z-index:4;width:max-content;max-width:calc(100% - 118px);background:#fffffff0;color:#1d2419;border:1px solid #1d241955;border-radius:10px;padding:6px 8px 8px 10px;box-shadow:0 2px 10px #0003;font-size:13px}#gpsruta[hidden],#gpsrad[hidden]{display:none}
+#gpsruta b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-user-select:all;user-select:all}#gpsruta .osaker{color:#b3261e;font-weight:600}
+#gpsrad{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#gpsrad button[hidden]{display:none}#gpsrad #gpssatt{grid-column:1/-1;background:#1f5f99;color:#fff;border-color:#1f5f99}#gpsruta button{width:auto;min-height:44px;padding:0 8px;font-size:13px;font-weight:600;background:#fff;color:#1d2419;border:1px solid #1d241955;border-radius:8px}#gpsruta #gpskopia{background:#1f5f99;color:#fff;border-color:#1f5f99}
+#oversiktkarta svg{background:none;border:0;flex:none}#oversiktkarta .leaflet-overlay-pane svg{width:auto}
+#oversikt:not([hidden])~#gpsruta{z-index:1002;left:54px;top:8px;max-width:calc(100% - 210px)}
+@media(max-width:600px){#gpsruta{max-width:calc(100% - 70px)}#oversikt:not([hidden])~#verktyg button{width:44px;font-size:18px}#oversikt:not([hidden])~#verktyg span{display:none}#oversikt:not([hidden])~#gpsruta{max-width:calc(100% - 154px)}}
+body.full #gpsruta{top:calc(env(safe-area-inset-top,0px) + 64px)}
 /* smal skärm: kartan går ut i kanterna, blir hög och lite luft i sidorna att svepa sidan i */
 @media(max-width:600px){body:not(.dator):not(.full) #kartrad{margin:0 -4px}body:not(.dator):not(.full) #map{width:0;height:74vh;height:74svh;min-height:340px}
 }
@@ -158,7 +165,7 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 </div>
 <div class="kb" id="visbar"><button type="button" id="visbtn">Visningsläge</button><button type="button" id="fullbtn">Helskärm</button><button type="button" id="ihopbtn" aria-pressed="false" hidden>Slå ihop områden</button><button type="button" id="pngbtn" hidden>Spara som PNG</button><button type="button" id="pdfbtn" hidden>Spara som PDF</button><select id="ramval" aria-label="Utskriftsram" hidden><option value="">Ingen A4-ram</option><option value="st">A4 stående 1:20 000</option><option value="li">A4 liggande 1:20 000</option></select><p id="ramtips" hidden></p><button type="button" id="ovnbtn">Övningar</button></div>
 <div id="bildut" hidden><p>Håll in på bilden för att spara eller dela den.</p><img id="bildimg" alt="Exporterad bild av riskområdet"></div>
-<div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p id="ovtips" aria-live="polite"></p><button type="button" id="ovvapen" hidden>Nytt vapen här</button><button type="button" id="ovfordon" hidden>Nytt fordon här</button><button type="button" id="placera" hidden>Flytta övningen hit</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><div id="nyttrad" hidden><div role="status"><span id="nytttext"></span><button type="button" id="nyttavbryt">Avbryt</button></div></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vrut" class="vk" aria-pressed="false" aria-label="MGRS-rutnät" title="MGRS-rutnät"><i>▦</i> <span>Rutnät</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
+<div id="kartrad"><div id="oversikt" hidden><div id="oversiktkarta"></div><div id="osmsvar" hidden></div><div id="oversiktknappar"><p id="ovtips" aria-live="polite"></p><button type="button" id="ovvapen" hidden>Nytt vapen här</button><button type="button" id="ovfordon" hidden>Nytt fordon här</button><button type="button" id="placera" hidden>Flytta övningen hit</button><button type="button" id="ovstang">Stäng</button></div></div><div id="osm" aria-hidden="true"></div><div id="osmkalla">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div><div id="fullknappar"><button type="button" id="fullallt">Visa allt</button><button type="button" id="fullstang">✕ Stäng</button></div><div id="nyttrad" hidden><div role="status"><span id="nytttext"></span><button type="button" id="nyttavbryt">Avbryt</button></div></div><svg id="map" role="img" aria-label="Skalenlig skiss av riskområdena"></svg><div id="verktyg" role="group" aria-label="Kartverktyg"><button type="button" id="vlager" aria-pressed="false" aria-label="Flygfoto" title="Flygfoto"><i>🛰</i> <span>Flygfoto</span></button><button type="button" id="vgps" aria-pressed="false" aria-label="Min position" title="Min position"><i>◎</i> <span>Min pos.</span></button><button type="button" id="vrut" class="vk" aria-pressed="false" aria-label="MGRS-rutnät" title="MGRS-rutnät"><i>▦</i> <span>Rutnät</span></button><button type="button" id="vnal" class="vk" aria-pressed="false" aria-label="MGRS" title="MGRS"><i>📍</i> <span>MGRS</span></button><button type="button" id="vmat" class="vk" aria-pressed="false" aria-label="Mät" title="Mät"><i>📏</i> <span>Mät</span></button><button type="button" id="vrensa" class="vk" hidden aria-label="Rensa" title="Rensa"><i>✕</i> <span>Rensa</span></button></div><div id="gpsruta" hidden><span id="gpsinfo" role="status"></span><b id="gpsmgrs"></b><div id="gpsrad"><button type="button" id="gpskopia">Kopiera MGRS</button><button type="button" id="gpsmitt">Centrera</button><button type="button" id="gpsvapen">＋ Vapen här</button><button type="button" id="gpsfordon">＋ Fordon här</button><button type="button" id="gpssatt" hidden>Sätt ut här</button></div></div><div id="zoomsida"><span aria-hidden="true">+</span><input id="zr" type="range" min="0" max="1000" aria-label="Zooma kartan"><span aria-hidden="true">−</span></div></div>
 <p style="font-size:13px;margin:6px 0">Håll in på ett vapens punkt i kartan för att byta namn, kopiera, låsa eller radera. Håll in på en tom yta för att lägga till ett moment där eller klistra in. Med vald skala kan du dra i kartan för att flytta utsnittet; skalan på skärmen är ungefärlig.</p>
 <button id="undo" type="button" hidden>Ångra radering</button>
 <dialog id="ovn" aria-labelledby="ovnrubrik"><h2 id="ovnrubrik">Övningar</h2>
@@ -1073,10 +1080,10 @@ function lagerbyt(){const flyg=s.lager==='flyg',url=flyg?FLYG:ruta,max=flyg?18:1
 let verktyg=null,vdrag=null,nytt=null;
 function borjaNytt(typ){if(visa)return;if(allaon)allalage(false);if(kb.mode){kb.mode=null;kbui()}closeMenu();osmsag('');
  nytt=typ;verktyg='nytt';vdrag=null;$('vnal').setAttribute('aria-pressed',false);$('vmat').setAttribute('aria-pressed',false);
- nyttsag();$('nyttrad').hidden=false;$('kartrad').classList.add('nytt');
+ nyttsag();gpsvisa();$('nyttrad').hidden=false;$('kartrad').classList.add('nytt');
  const q=$('kartrad').getBoundingClientRect();if(!dator&&!full&&(q.top<-20||q.bottom>innerHeight+20))$('kartrad').scrollIntoView({behavior:'smooth',block:'start'})}
 function nyttsag(t){$('nytttext').textContent=t||`Tryck i kartan där ${nytt==='fordon'?'fordonet':'eldställningen'} ska stå.`}
-function slutaNytt(){nytt=null;if(verktyg==='nytt')verktyg=null;vdrag=null;$('nyttrad').hidden=true;$('kartrad').classList.remove('nytt')}
+function slutaNytt(){nytt=null;if(verktyg==='nytt')verktyg=null;vdrag=null;$('nyttrad').hidden=true;$('kartrad').classList.remove('nytt');gpsvisa()}
 $('nyttavbryt').onclick=slutaNytt;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nytt)slutaNytt()});
 // lägger det nya momentet på en plats på marken. Ger ett felmeddelande om det inte går
@@ -1088,7 +1095,43 @@ const svglage=p=>lageFor(s.geo,p[0],p[1]);
 // avstånd och riktning från a till b, räknat i rutnätet och vid behov vridet till geografisk norr
 function matvarde(a,b){const z=mgrsZon(a[0],a[1]),[e1,n1]=UTM.fram(a[0],a[1],z),[e2,n2]=UTM.fram(b[0],b[1],z),r=Math.atan2(e2-e1,n2-n1)+(s.nord==='geo'?konv(a[0],a[1]):0);
  return{m:Math.hypot(e2-e1,n2-n1),mils:mod(Math.round(r*3200/Math.PI)),grader:(Math.round(r*180/Math.PI)%360+360)%360}}
-function ritaVerktyg(map,make,px){const p=punkter(),egen=!!kb.bild;
+// egen position. Sparas inte i övningen och kommer inte med på bild eller PDF
+const gps={pa:false,id:null,pos:null,lager:[],fel:'',saker:0};
+function mgrsExakt(lat,lon){const d=mgrsDelar(lat,lon),s5=v=>String(v).padStart(5,'0');return d?`${d.zon}${d.band}${d.ruta} ${s5(d.e)} ${s5(d.n)}`:''}
+function gpsrita(){const map=$('map');map.querySelector('#gpsg')?.remove();if(!gps.pos||exporterar||kb.bild||!s.geo||!view)return;
+ const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g'),px=view.w/bredd(),[x,y]=lageFor(s.geo,gps.pos.lat,gps.pos.lon);g.id='gpsg';g.setAttribute('pointer-events','none');
+ for(const[rad,stil]of[[gps.pos.acc,`fill:#1a73e8;fill-opacity:.15;stroke:#1a73e8;stroke-opacity:.5;stroke-width:${px}`],[8*px,`fill:#1a73e8;stroke:#fff;stroke-width:${3*px}`]]){const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',rad);c.setAttribute('style',stil);g.append(c)}
+ map.append(g)}
+function gpsov(){gps.lager.forEach(l=>l.remove());gps.lager=[];if(!gps.pos||!ov||$('oversikt').hidden)return;const p=[gps.pos.lat,gps.pos.lon];
+ gps.lager=[L.circle(p,{radius:gps.pos.acc,color:'#1a73e8',weight:1,fillOpacity:.15,interactive:false}).addTo(ov),L.circleMarker(p,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1,interactive:false}).addTo(ov)]}
+function gpsvisa(fel){const p=gps.pos;$('vgps').setAttribute('aria-pressed',gps.pa);$('gpsruta').hidden=!gps.pa&&!fel;$('gpsrad').hidden=!p;$('gpsmitt').hidden=!!kb.bild;$('gpsvapen').hidden=$('gpsfordon').hidden=!!kb.bild||!!nytt;$('gpssatt').hidden=!!kb.bild||!nytt;fel=fel||gps.fel;
+ $('gpsmgrs').textContent=p?mgrsExakt(p.lat,p.lon):'';const osaker=!!p&&p.acc>20;$('gpsinfo').className=fel||osaker?'osaker':'';
+ $('gpsinfo').textContent=fel||(p?`Min position ± ${fmt(Math.ceil(p.acc))} m · kl. ${new Date(p.tid).toLocaleTimeString('sv-SE')}${osaker?'. Osäker, vänta eller gå ut i det fria.':''}`:'Söker position …');
+ gpsrita();gpsov()}
+function gpscentrera(){const p=gps.pos;if(!p)return;if(!$('oversikt').hidden&&ov){ov.setView([p.lat,p.lon],Math.max(ov.getZoom(),14));return}
+ if(kb.bild)return;const b=Math.min(view.w,20000),[x,y]=lageFor(s.geo,p.lat,p.lon);bred=()=>b;draw();pan=[pan[0]+x-view.x-view.w/2,pan[1]+y-view.y-view.h/2];draw()}
+function gpslyssna(){gps.id=navigator.geolocation.watchPosition(q=>{if(!gps.pa)return;const forsta=!gps.pos;gps.pos={lat:q.coords.latitude,lon:q.coords.longitude,acc:q.coords.accuracy,tid:q.timestamp};gpsvisa();if(forsta)gpscentrera()},
+ e=>{if(e.code===1){gpsstopp();gpsvisa('Webbläsaren får inte använda din plats. Tillåt plats för sidan i inställningarna och försök igen.');setTimeout(()=>{if(!gps.pa)gpsvisa()},8000)}else if(!gps.pos)gpsvisa('Ingen position än. Kontrollera att platstjänster är på, eller gå ut i det fria.')},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
+function gpsstopp(){gps.pa=false;if(gps.id!==null)navigator.geolocation.clearWatch(gps.id);gps.id=null;gps.pos=null;gps.fel='';gps.saker=0;gpsvisa()}
+$('vgps').onclick=()=>{if(gps.pa){gpsstopp();return}
+ if(!window.isSecureContext||!navigator.geolocation){if($('gpsruta').hidden)gpsvisa('Positionen kan inte läsas här. Öppna sidan via https i en webbläsare med platstjänster.');else gpsvisa();return}
+ gps.pa=true;gpsvisa();gpslyssna()};
+$('gpsmitt').onclick=gpscentrera;
+// nytt moment på den egna positionen, på metern. Osäker position kräver ett andra tryck
+let gpsklocka=0;
+function gpssag(t){gps.fel=t;gpsvisa();clearTimeout(gpsklocka);gpsklocka=setTimeout(()=>{gps.fel='';gps.saker=0;gpsvisa()},6000)}
+function gpsmoment(typ){const p=gps.pos;if(!p||kb.bild)return;
+ if(p.acc>20&&!gps.saker){gps.saker=1;gpssag(`Osäker position, ± ${fmt(Math.ceil(p.acc))} m. Tryck igen för att sätta ut ändå.`);return}
+ const f=nyttPa(typ,p.lat,p.lon);if(f){gpssag(f);return}
+ const[x,y]=turn(...lageFor(s.geo,p.lat,p.lon));cqi.x=x;cqi.y=y;
+ clearTimeout(gpsklocka);gps.fel='';gps.saker=0;slutaNytt();if($('oversikt').hidden)draw();else stangov();gpsvisa()}
+$('gpsvapen').onclick=()=>gpsmoment('vapen');$('gpsfordon').onclick=()=>gpsmoment('fordon');$('gpssatt').onclick=()=>gpsmoment(nytt);
+$('gpskopia').onclick=async()=>{const k=$('gpskopia'),t=$('gpsmgrs').textContent;let ok=true;
+ try{await navigator.clipboard.writeText(t)}catch(e){const f=el('textarea',{value:t});f.style.cssText='position:fixed;opacity:0';document.body.append(f);f.select();ok=document.execCommand('copy');f.remove()}
+ k.textContent=ok?'Kopierat':'Gick inte';setTimeout(()=>k.textContent='Kopiera MGRS',1500)};
+// ingen lyssning när sidan ligger i bakgrunden
+document.addEventListener('visibilitychange',()=>{if(!gps.pa)return;if(document.hidden){if(gps.id!==null)navigator.geolocation.clearWatch(gps.id);gps.id=null}else if(gps.id===null)gpslyssna()});
+function ritaVerktyg(map,make,px){const p=punkter(),egen=!!kb.bild;gpsrita();
  $('vrensa').hidden=!(p.nal.length||p.mat.length);$('vnal').hidden=$('vrut').hidden=egen;$('vrut').setAttribute('aria-pressed',!!s.rutnat);
  const text=(x,y,t,vikt=600)=>{make('text',{x,y,'text-anchor':'middle',style:`fill:#1d2419;stroke:#fff;stroke-width:${4*px};paint-order:stroke;font-weight:${vikt};font-size:${13*px}px`},map).textContent=t};
  const nal=([x,y],namn)=>{make('path',{d:`M${x} ${y}c${-3*px} ${-8*px} ${-10*px} ${-12*px} ${-10*px} ${-20*px}a${10*px} ${10*px} 0 1 1 ${20*px} 0c0 ${8*px} ${-7*px} ${12*px} ${-10*px} ${20*px}z`,style:`fill:#e0007a;stroke:#fff;stroke-width:${2*px}`},map);text(x,y-16*px,namn,700)};
@@ -1210,7 +1253,7 @@ function ovnytt(typ,p){const f=nyttPa(typ,p.lat,p.lng);if(f){if(nytt)nyttsag(f);
 $('ovvapen').onclick=()=>ovnytt('vapen',ovplats);$('ovfordon').onclick=()=>ovnytt('fordon',ovplats);
 function oppnaov(){if(!window.L)return false;if(!$('oversikt').hidden)return true;$('oversikt').hidden=false;
  if(!ov){ov=L.map('oversiktkarta',{doubleClickZoom:false,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90});lagerbyt();ov.fitBounds(SVERIGE);ov.on('click',ovtryck)}
- ovval(null);ov.invalidateSize();return true}
+ ovval(null);ov.invalidateSize();gpsov();return true}
 const stangov=()=>{$('oversikt').hidden=true;$('osmsvar').hidden=true;draw()};
 $('sverige').onclick=()=>{if(oppnaov())ov.fitBounds(SVERIGE)};
 $('ovstang').onclick=stangov;
