@@ -126,7 +126,7 @@ body.visa #utr{display:none}
 @media(max-width:600px){#verktyg{right:46px;top:52px;gap:5px}#verktyg button{width:44px;font-size:18px}#verktyg button span{display:none}}
 body.visa #verktyg,body.visa #gpsruta{display:none}
 body:not(.visa) #addrad{display:flex;gap:8px;flex-wrap:wrap}@media(min-width:601px){#visbar{flex-wrap:wrap!important;min-width:0;max-width:100%}#ramtips{flex:1 1 260px;min-width:0;white-space:normal}}
-#fri{font-size:12px;color:var(--dim);text-align:center;margin:20px 0 4px}body.visa #fri{display:none}
+#fri{font-size:12px;color:var(--dim);text-align:center;margin:20px 0 4px}#fri p{font-size:12px;margin:0}#fri summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px;font-weight:400}#fri summary::-webkit-details-marker{display:none}#fri details{background:none;border:0;padding:0}#logg{text-align:left;line-height:1.45}#logg ul{margin:4px 0 12px;padding-left:18px}body.visa #fri{display:none}
 #rensaalla{color:#b3261e;border-color:#b3261e;background:none}#rensaalla[hidden]{display:none}#rensa{max-width:360px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);color:var(--ink)}#rensa::backdrop{background:#0007}#rensa h2{margin:0 0 8px}#rensa p{margin:0 0 16px;line-height:1.4}#rensa div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rensa button{min-height:48px}#rensaja{background:#b3261e;color:#fff;border-color:#b3261e}
 #langt{max-width:360px;width:calc(100% - 32px);border:2px solid #b3261e;border-radius:14px;padding:18px;background:var(--card)}#langt::backdrop{background:#0007}#langt p{margin:0 0 16px;color:var(--red);font-size:17px;font-weight:700;line-height:1.35}#langt div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#langt button{min-height:48px}
 #gpsruta{position:absolute;left:8px;top:34px;z-index:4;width:max-content;max-width:calc(100% - 118px);background:#fffffff0;color:#1d2419;border:1px solid #1d241955;border-radius:10px;padding:6px 8px 8px 10px;box-shadow:0 2px 10px #0003;font-size:13px}#gpsruta[hidden],#gpsrad[hidden]{display:none}
@@ -189,8 +189,25 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 <p id="live" aria-live="polite" style="font-size:13px;margin:6px 0"></p>
 <div class="scroll"><details id="utr"><summary>Uträknade värden</summary><div id="res"></div></details></div><ul id="warn"></ul>
 <p>Alla mått i meter, vinklar i mils. Kombinationen vapen och ammunition ska stämma med det ni faktiskt skjuter. Ys är studshöjden (k ingår bara för ammunition som kan brisera i banan); banhöjd (Yb), terrängvinkel, tryckzon (3 m bakom pv-vapen) och bullerområden ingår inte.</p>
-<p id="fri">SGA är ett fristående hobbyprojekt utan koppling till Försvarsmakten.</p></main>
+<div id="fri"><p>SGA är ett fristående hobbyprojekt utan koppling till Försvarsmakten.</p><details><summary id="ver"></summary><div id="logg"></div></details></div></main>
 <script>
+// Versionsnummer: 0.X.0 vid nya funktioner och större ändringar, 0.X.Y vid små justeringar. 1.0 när appen är färdig och kontrollräknad.
+// Rader som börjar med * påverkar beräkningen och märks ut i loggen
+const VERSION='0.2.1',LOGG=[
+['0.2.1','2026-12-30',['Versionsnummer i appen och på utskrifter, samt ändringslogg.']],
+['0.2','2026-12-28 till 2026-12-30',[
+ '*Fordon: Strf 90, Lvkv 90 och Strv 122 med kanon och kulsprutor, samt luftmål för Lvkv 90.',
+ '*Underlag och mål som två val för fordonskanon. Slsgr 95 räknas med spetsanslagsrör. Riskfall III valbart enligt tabell 4 not c.',
+ '*Skogsval borttagna för pv-vapen och fordonskanon. Dmax-risk. Ksp 94.',
+ '*Inget längsta avstånd mellan moment. Storleken på kartan rättas efter latitud.',
+ 'Nya moment sätts ut genom att trycka i kartan. Egen position med MGRS.',
+ 'MGRS-rutnät. Kartan ligger kvar vid zoom. Rensa alla moment.',
+ 'A4-ramar i rätt proportioner, koordinatkryss och OH-film.']],
+['0.1.1','2026-12-28',[
+ 'Moment med eldhandvapen, kulsprutor och pansarvärnsvapen på OpenStreetMap.',
+ 'Flygfoto, MGRS-nål och mätlinjal.',
+ 'Övningar kan sparas, kopieras, exporteras och importeras.',
+ 'Utskrift i 1:20 000 som PDF eller PNG.']]];
 const KEY='riskplan-osm',COL=['--red','--blue','--green','--amber','--purple','--teal','--pink','--brown'],FARGNAMN=['Röd','Blå','Grön','Gul','Lila','Turkos','Rosa','Brun'];
 const farg=w=>COL[w.farg>=0&&w.farg<COL.length?w.farg:s.w.indexOf(w)%4];
 // ge vapen utan vald färg en ledig, så att färgerna inte byts när ett annat tas bort
@@ -749,7 +766,7 @@ async function bild(){const d=visa&&s.ram&&s.ramc?RAM[s.ram]:null,mm=v=>Math.rou
  const lager=await bildladda('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml));
  const ratext=[],bryt=b=>ratext.flatMap(([t,stil,farg])=>{g.font=`${stil} ${fs}px system-ui,sans-serif`;return radbryt(g,t,b).map(r=>[r,stil,farg])});let rader=[];const c=el('canvas'),g=c.getContext('2d'),PW=d?mm(d.pw):W,PH=d?mm(d.ph):0,M=d?mm(10):0,MX=d?mm((d.pw-d.mw)/2):0,MY=d?mm((d.ph-d.mh)/2):0,fs=d?20:30,rh=d?27:42;c.width=PW;
  const lagg=(t,stil='',farg='#1d2419')=>{g.font=`${stil} ${fs}px system-ui,sans-serif`;if(d)ratext.push([t,stil,farg]);else radbryt(g,t,W-80).forEach(r=>rader.push([r,stil,farg]))};
- lagg(`Riskområde ${new Date().toLocaleDateString('sv-SE')}${ihop?' – sammanslaget':''}`,'bold');
+ lagg(`Riskområde ${new Date().toLocaleDateString('sv-SE')}${ihop?' – sammanslaget':''} · SGA ${VERSION}`,'bold');
  if(d&&s.oh)lagg('OH-film: lägg de fyra kryssen på samma kilometerkorsningar i kartans rutnät. Kartan ska ha skala 1:20 000.','bold');
  if(d)lagg('Skala 1:20 000 vid utskrift på A4 i verklig storlek (100 %). Geografisk norr uppåt. 5 cm på pappret = 1 000 m.');
  if(utanfor)lagg('OFULLSTÄNDIG BILD. Delar av riskområdet ligger utanför utskriftsramen.','bold','#b3261e');
@@ -1133,6 +1150,8 @@ function ordna(){const M=document.querySelector('main'),pa=matchMedia('(min-widt
  flytta('vanster',[vapen,$('grans'),$('addrad'),$('live'),document.querySelector('.scroll'),$('warn'),$('weap'),$('bildut'),tips,ingress,not,$('fri')]);
  flytta('hoger',[$('kartrad')]);karth.hidden=true;return true}
 {const M=document.querySelector('main');for(const i of['topp','vanster','hoger'])M.prepend(el('div',{id:i}));M.prepend($('hoger'));M.prepend($('vanster'));M.prepend($('topp'))}
+$('ver').textContent=`Version ${VERSION} · ${LOGG[0][1]}`;
+$('logg').append(...LOGG.flatMap(([v,d,rad])=>[el('b',{textContent:`${v} · ${d}`}),(()=>{const u=el('ul');rad.forEach(x=>{const b=x[0]==='*',l=el('li');if(b)l.append(el('strong',{textContent:'Beräkning: '}));l.append(b?x.slice(1):x);u.append(l)});return u})()]));
 // kartverktyg: MGRS-nål och mätlinjal. Punkterna sparas som lat/lon och ligger kvar på marken
 function lagerbyt(){const flyg=s.lager==='flyg',url=flyg?FLYG:ruta,max=flyg?18:19;
  if(karta){grundlager.remove();grundlager=L.tileLayer(url,{maxNativeZoom:max,maxZoom:23}).addTo(karta)}
