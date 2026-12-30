@@ -200,7 +200,8 @@ body.dator #visbar select{flex:0 0 auto}body.dator #ramtips{flex:0 1 320px}
 <script>
 // Versionsnummer: 0.X.0 vid nya funktioner och större ändringar, 0.X.Y vid små justeringar. 1.0 när appen är färdig och kontrollräknad.
 // Rader som börjar med * påverkar beräkningen och märks ut i loggen
-const VERSION='0.2.2',LOGG=[
+const VERSION='0.2.3',LOGG=[
+['0.2.3','2026-12-30',['Nya vapenmoment får bredden 0 m i stället för 50 m. Befintliga moment ändras inte.']],
 ['0.2.2','2026-12-30',['Ett moment som inte går att läsa stoppar inte längre resten av övningen.','Varning när ändringar inte kan sparas och när kartan inte kan laddas.']],
 ['0.2.1','2026-12-30',['Versionsnummer i appen och på utskrifter, samt ändringslogg.']],
 ['0.2','2026-12-28 till 2026-12-30',[
@@ -333,10 +334,10 @@ const forNara=(w,o)=>`${nm(w)}: målet är för nära. Närmaste mål (Amin) st�
 const taBort=w=>()=>{const i=s.w.indexOf(w);if(i>=0)s.w.splice(i,1);if(cqi===w)cqi=s.w[s.w.length-1]||null};
 function visaMoment(w){cqi=w;draw();const l=lines2.find(l=>l.o.w===w),[x,y]=turn(w.x||0,w.y||0),b=Math.max(2000,2.3*(l?l.o.h:1000)*momSkala(w)*Math.max(1,view.w/view.h));bred=()=>b;draw();pan=[pan[0]+x-view.x-view.w/2,pan[1]+y-view.y-view.h/2];draw()}
 $('langtok').onclick=()=>$('langt').close();
-// ett nytt moment ärver riktning och avstånd från det valda
+// ett nytt moment ärver riktning och avstånd från det valda, men vapen börjar alltid med bredden 0
 function nyttMoment(typ,x,y){const c=cqi||s.g,w=typ==='fordon'
  ?own({n:STRF,am:Object.keys(DB[STRF].a)[0],mv:0,up:0,typ:'open',mark:c.mark,amin:500,amax:1500,f:100,front:10,skog:s.g.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()})
- :own({n:'Ak 5',am:Object.keys(A556)[0],mv:0,up:0,amin:c.amin,amax:c.amaxEgen??c.amax,typ:c.typEgen??c.typ,mark:c.mark===4?2:c.mark,f:c.f,front:c.front,skog:c.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()});
+ :own({n:'Ak 5',am:Object.keys(A556)[0],mv:0,up:0,amin:c.amin,amax:c.amaxEgen??c.amax,typ:c.typEgen??c.typ,mark:c.mark===4?2:c.mark,f:c.f,front:0,skog:c.skog,gv:c.gv,gh:c.gh,farg:ledigFarg()});
  w.x=clamp(step(x,5),-MAXL,MAXL);w.y=clamp(step(y,5),-MAXL,MAXL);s.w.push(w);cqi=w;tom=false;build();draw()}
 $('addfordon').onclick=()=>borjaNytt('fordon');
 $('add').onclick=()=>borjaNytt('vapen');
